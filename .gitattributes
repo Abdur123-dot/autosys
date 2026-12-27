@@ -1,0 +1,4 @@
+# Keep the Windows line endings of these files
+*.bat -text
+"START HERE.txt" -text
+*.db binary

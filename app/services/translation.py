@@ -12,6 +12,7 @@ The choice is kept in a cookie. Nothing stored in the database is translated:
 fault and symptom names are looked up when the page is drawn.
 """
 import json
+import re
 from pathlib import Path
 
 from flask import current_app, has_request_context, request
@@ -59,8 +60,13 @@ def t(text, **values):
 
 
 def format_date(value, pattern):
-    """strftime with Arabic month and day names on Arabic pages (digits stay 0-9)."""
+    """strftime with Arabic month and day names on Arabic pages (digits stay 0-9).
+
+    Each code (%d, %b, ...) is formatted on its own, so no Arabic text is passed to
+    strftime. On some systems, strftime returns nothing for text it cannot encode.
+    """
+    names = {}
     if current_language() == "ar":
-        pattern = (pattern.replace("%b", MONTHS[value.month - 1]).replace("%B", MONTHS[value.month - 1])
-                   .replace("%A", DAYS[value.weekday()]))
-    return value.strftime(pattern)
+        month = MONTHS[value.month - 1]
+        names = {"%b": month, "%B": month, "%A": DAYS[value.weekday()]}
+    return re.sub(r"%[A-Za-z]", lambda code: names.get(code[0]) or value.strftime(code[0]), pattern)

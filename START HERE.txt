@@ -1,0 +1,36 @@
+AUTOSYS ON WINDOWS
+==================
+
+FIRST TIME ONLY (needs internet, about 15 minutes)
+
+1. Install Python 3.11 (64-bit) from this address:
+   https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe
+   On the first screen, tick "Add python.exe to PATH", then click "Install Now".
+
+2. Right-click the zip file, choose "Extract All..." and extract it to C:\
+   You should get the folder C:\AutoSys (or C:\autosys-main from GitHub).
+   Do not use a folder inside OneDrive.
+
+3. Open that folder and double-click SETUP.bat
+   Wait for "SETUP IS COMPLETE".
+   If Windows shows "Windows protected your PC", click "More info", then "Run anyway".
+
+
+EVERY TIME
+
+1. Double-click START.bat
+   The browser opens by itself. If it does not, open http://127.0.0.1:5001
+2. Keep the black window open while you use AutoSys. Close it to stop.
+3. Stay connected to the internet. The page layout and the charts are loaded from it.
+
+Demo accounts
+   Manager:     manager@autosys.local    Manager@123
+   Technician:  tech@autosys.local       Tech@123
+
+
+OTHER FILES
+
+RESET_DEMO.bat     Puts the original demo data back. Type y when it asks.
+UPDATE_DATES.bat   Use it if the dashboard says "Sales history ends ...".
+                   This happens from January 2027. It changes the forecast numbers.
+docs\DEMO_GUIDE_WINDOWS.md   A demonstration script and help with problems (opens in Notepad).

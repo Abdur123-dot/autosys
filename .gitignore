@@ -33,6 +33,8 @@ instance/
 *.db
 *.sqlite3
 backups/
+# ... except the demo data that SETUP.bat copies
+!demo/autosys_demo.db
 
 # Raw ML datasets (downloaded/large; keep the folder itself)
 ml/data/raw/*

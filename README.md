@@ -2,19 +2,12 @@
 
 ## Quick start (Windows)
 
-Needs Python 3.11. Choose **Code > Download ZIP** on GitHub and extract it, then open Command Prompt
-in the folder that contains `run.py`:
+1. Install Python 3.11 (64-bit) and tick "Add python.exe to PATH".
+2. Choose **Code > Download ZIP** on GitHub, extract it to `C:\` and open the folder that contains `SETUP.bat`.
+3. Double-click `SETUP.bat` once (needs internet).
+4. Double-click `START.bat` every time you want to use the system.
 
-```
-py -3.11 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python seed.py
-.venv\Scripts\python -m flask seed-demo
-.venv\Scripts\python run.py
-```
-
-Then open http://127.0.0.1:5001. The sign-in details are in the table under **Database** below.
-`seed.py` creates the database and `seed-demo` fills it with example diagnoses. Run them only once.
+`START HERE.txt` has the full steps and the demo accounts.
 
 ## About
 
