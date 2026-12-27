@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Access denied") }}{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <i class="ph ph-lock-key display-1 text-warning"></i>
+  <h1 class="h3 mt-3">{{ t("Access denied") }}</h1>
+  <p class="text-muted">{{ t("This page is only available to workshop managers.") }}<br>
+    {{ t("If you think you should have access, ask your manager.") }}</p>
+  <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary">
+    <i class="ph ph-house me-1"></i>{{ t("Back to dashboard") }}
+  </a>
+</div>
+{% endblock %}

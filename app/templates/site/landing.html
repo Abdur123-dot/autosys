@@ -1,0 +1,218 @@
+{% extends "site/_page.html" %}
+{#
+  Landing page, third version (December 2026): a bigger hero with the results
+  beside the live card, and "How it works" as three panels drawn from real data
+  (symptom names, a parts ledger, the busiest part's forecast). One action (try the demo).
+  Numbers come from `figures` (landing_service.proof_figures); the hero card is
+  a live model result (`sample`). Animated parts are React islands
+  (frontend/islands.jsx) with the plain version below as their fallback.
+#}
+{% set f = figures %}
+
+{% macro stock_badge(status) %}
+  {% if status == "out" %}<span class="badge badge-out caption-3"><i class="ph ph-x-circle" aria-hidden="true"></i>Out</span>
+  {% elif status == "low" %}<span class="badge badge-low caption-3"><i class="ph ph-warning" aria-hidden="true"></i>Low</span>
+  {% else %}<span class="badge badge-ok caption-3"><i class="ph ph-check-circle" aria-hidden="true"></i>In stock</span>{% endif %}
+{% endmacro %}
+
+{% block content %}
+
+{# ================= Hero: the promise, the proof, the live model ================= #}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <p class="eyebrow caption-3" data-reveal><span class="live-dot" aria-hidden="true"></span>Workshop software for Oman</p>
+    <h1 class="hero-title" id="hero-title" data-reveal><span class="line text-gradient">Know the fault</span>
+      <span class="line text-accent-gradient">Have the part</span></h1>
+
+    <div class="hero-grid">
+      <div class="hero-copy" data-reveal>
+        <p class="hero-sub title-1">Fault diagnosis, parts stock and reorders for small workshops.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary button-lg" href="{{ url_for('auth.login') }}#demo">
+            Try the demo<i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+          <a class="btn btn-ghost button-lg" href="#how">How it works</a>
+        </div>
+        {% if f.top3_accuracy %}
+        {# The results, measured offline (landing_service.proof_figures). #}
+        <dl class="proof" id="results" aria-label="Results">
+          <div class="proof-item"><dt class="caption-1 muted">right fault in the top 3</dt>
+            <dd class="proof-figure mono">{{ f.top3_accuracy }}%</dd></div>
+          {% if f.forecast_error_cut %}
+          <div class="proof-item"><dt class="caption-1 muted">lower forecast error</dt>
+            <dd class="proof-figure mono">{{ f.forecast_error_cut }}%</dd></div>
+          {% endif %}
+          {% if f.models %}
+          <div class="proof-item"><dt class="caption-1 muted">car models, Gulf included</dt>
+            <dd class="proof-figure mono">{{ f.models }}</dd></div>
+          {% endif %}
+          <div class="proof-item"><dt class="caption-1 muted">real complaints learned</dt>
+            <dd class="proof-figure mono">{{ "{:,}".format(f.complaints) }}</dd></div>
+        </dl>
+        {% endif %}
+      </div>
+
+    {% if sample %}
+    <figure class="hero-visual">
+      <div class="island" data-island="hero-card">
+      <script type="application/json" class="island-props">{{ hero_props|tojson }}</script>
+      <div class="product-card" aria-label="Live diagnosis example">
+        <div class="product-head">
+          <span class="title-4">New diagnosis</span>
+          <span class="live-tag caption-3"><span class="live-dot" aria-hidden="true"></span>Live model</span>
+        </div>
+        <div class="product-vehicle">
+          <i class="ph ph-car-profile" aria-hidden="true"></i>
+          <span class="body-4">{{ hero_props.vehicle }}</span>
+          <span class="caption-2 muted mono">{{ hero_props.mileage }}</span>
+        </div>
+        <ul class="chips" role="list" aria-label="Symptoms">
+          {% for name in sample.symptoms %}<li class="chip caption-1">{{ name }}</li>{% endfor %}
+        </ul>
+        <p class="product-label caption-4">Most likely faults</p>
+        <ol class="faults" role="list">
+          {% for t in sample.top3 %}
+          <li class="fault{{ ' is-top' if loop.first }}">
+            <div class="fault-row">
+              <span class="{{ 'body-4' if loop.first else 'body-6' }}">{{ loop.index }}. {{ t.name }}</span>
+              <span class="mono body-5">{{ "%.1f"|format(t.percent) }}%</span>
+            </div>
+            <span class="bar" aria-hidden="true"><span class="bar-fill" style="--p: {{ (t.percent / 100)|round(3) }}"></span></span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% if sample.parts %}
+        <p class="product-label caption-4">Parts for {{ sample.top3[0].name }}</p>
+        <ul class="parts" role="list">
+          {% for row in sample.parts %}
+          <li class="part">
+            <span class="part-name">
+              <span class="body-5">{{ row.part.name }}</span>
+              <span class="caption-5 muted mono">{{ row.part.part_number }}</span>
+            </span>
+            <span class="mono body-6 part-qty" title="In stock">{{ row.part.qty_in_stock }}</span>
+            {{ stock_badge(status_of(row.part)) }}
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        <p class="product-note caption-5">Decision support only. The technician confirms the final fault.</p>
+      </div>
+      </div>
+      <figcaption class="caption-2 muted">Live result from the model on this server.</figcaption>
+    </figure>
+    {% endif %}
+    </div>
+  </div>
+</section>
+
+{# ================= How it works: three panels, each with real data ================= #}
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <h2 class="section-title" id="how-title" data-reveal>How it works</h2>
+    <ol class="bento" role="list">
+      <li class="bento-cell" data-reveal>
+        <div class="bento-head"><span class="step-num mono">01</span><h3 class="title-1">Tick the symptoms</h3></div>
+        {% if symptoms %}
+        <ul class="tick-cloud" role="list" aria-label="Example symptoms">
+          {% for s in symptoms %}
+          <li class="tick{{ ' is-ticked' if s.ticked }} caption-1">
+            <i class="ph {{ 'ph-check-square' if s.ticked else 'ph-square' }}" aria-hidden="true"></i>{{ s.name }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </li>
+      <li class="bento-cell" data-reveal>
+        <div class="bento-head"><span class="step-num mono">02</span><h3 class="title-1">Confirm the fault and parts</h3></div>
+        {% if sample and sample.parts %}
+        <div class="ledger" aria-label="Stock ledger example">
+          <p class="ledger-fault body-4"><i class="ph ph-seal-check" aria-hidden="true"></i>{{ sample.top3[0].name }} confirmed</p>
+          <ul class="ledger-rows" role="list">
+            {% for row in sample.parts[:3] %}
+            <li class="ledger-row">
+              <span class="mono caption-1">{{ row.part.part_number }}</span>
+              <span class="ledger-bar" aria-hidden="true"><span style="--p: {{ [row.part.qty_in_stock, 12]|min / 12 }}"></span></span>
+              <span class="mono caption-1 ledger-qty">&minus;{{ row.typical_qty }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </li>
+      <li class="bento-cell bento-dark" data-reveal>
+        <div class="bento-head"><span class="step-num mono">03</span><h3 class="title-1">Stock and reorders update</h3></div>
+        {% if forecast %}
+        <figure class="mini-chart">
+          <figcaption class="mini-head">
+            <span class="mono caption-1">{{ forecast.part.part_number }}</span>
+            <span class="caption-1"><span class="mono">{{ forecast.total }}</span> unit{{ "" if forecast.total == 1 else "s" }} next 3 months</span>
+          </figcaption>
+          <svg viewBox="0 0 {{ forecast.width }} {{ forecast.height }}" role="img"
+               aria-label="Demand for {{ forecast.part.part_number }} from {{ forecast.months[0] }}, forecast to {{ forecast.months[1] }}">
+            <defs>
+              <linearGradient id="mini-area" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" style="stop-color: var(--chart-area); stop-opacity: 0.45"></stop>
+                <stop offset="1" style="stop-color: var(--chart-area); stop-opacity: 0"></stop>
+              </linearGradient>
+            </defs>
+            <line class="mini-split" x1="{{ forecast.split_x }}" x2="{{ forecast.split_x }}" y1="0" y2="{{ forecast.height }}"></line>
+            <path class="mini-band" d="{{ forecast.paths.band }}"></path>
+            <path d="{{ forecast.paths.area }}" fill="url(#mini-area)"></path>
+            <path class="mini-actual" d="{{ forecast.paths.actual }}"></path>
+            <path class="mini-forecast" d="{{ forecast.paths.forecast }}"></path>
+            <circle class="mini-dot" cx="{{ forecast.last[0] }}" cy="{{ forecast.last[1] }}" r="4"></circle>
+          </svg>
+        </figure>
+        {% endif %}
+      </li>
+    </ol>
+  </div>
+</section>
+
+{# ================= Tagline: words light up on scroll ================= #}
+<section class="section tagline" aria-label="Diagnose, repair, restock">
+  <div class="container">
+    {% set lines = ["Diagnose", "Repair", "Restock"] %}
+    <div class="island" data-island="tagline">
+      <script type="application/json" class="island-props">{{ {"lines": lines}|tojson }}</script>
+      <p class="tagline-text">
+        {%- for line in lines -%}<span class="word">{{ line }}</span> {% if not loop.last %}<br>{% endif %}{%- endfor -%}
+      </p>
+    </div>
+  </div>
+</section>
+
+{# ================= FAQ ================= #}
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="container faq-grid">
+    <h2 class="section-title" id="faq-title" data-reveal>Questions</h2>
+    <div class="faq" data-reveal>
+      {% set faqs = [
+        ("Does it replace the technician?",
+         "No. It suggests the three most likely faults. The technician confirms the real one."),
+        ("Does it know Gulf cars?",
+         "Yes. " ~ (f.makes or "Many") ~ " makes and " ~ (f.models or "hundreds of") ~ " models, including the Hilux, Patrol and Pajero."),
+        ("What does it store about customers?",
+         "Nothing. Only the vehicle: make, model, year and mileage."),
+        ("What happens if a part runs out?",
+         "The repair is not saved and you are told which part is short."),
+      ] %}
+      {% for q, a in faqs %}
+      <details class="faq-item">
+        <summary class="title-2">{{ q }}<i class="ph ph-plus faq-icon" aria-hidden="true"></i></summary>
+        <p class="body-3 muted">{{ a }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ================= Final CTA (same action as the hero) ================= #}
+<section class="section final" aria-labelledby="final-title">
+  <div class="container"><div class="final-inner" data-reveal>
+    <h2 class="section-title" id="final-title">See it working</h2>
+    <p class="body-3 final-sub">Sample data only. Reset it with one command.</p>
+    <a class="btn btn-primary button-lg" href="{{ url_for('auth.login') }}#demo">
+      Try the demo<i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+  </div></div>
+</section>
+{% endblock %}

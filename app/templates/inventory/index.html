@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, status_badge, pager %}
+{% block title %}{{ t("Parts inventory") }}{% endblock %}
+
+{# Column heading that sorts the table; clicking the active column flips the direction. #}
+{% macro sort_th(column, label, align="") %}
+  {% set active = args.sort == column %}
+  {% set next_dir = "desc" if active and args.dir == "asc" else "asc" %}
+  <th scope="col" class="{{ align }}"
+      {% if active %}aria-sort="{{ 'ascending' if args.dir == 'asc' else 'descending' }}"{% endif %}>
+    <a href="{{ url_for('inventory.index', **dict(args, sort=column, dir=next_dir)) }}"
+       class="link-body-emphasis text-decoration-none text-nowrap">
+      {{ t(label) }}
+      {% if active %}<i class="ph ph-caret-{{ 'up' if args.dir == 'asc' else 'down' }} small"></i>
+      {% else %}<i class="ph ph-caret-up-down small text-muted"></i>{% endif %}
+    </a>
+  </th>
+{% endmacro %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {{ page_header("Parts inventory", "box-seam",
+                 "Stock levels, prices and reorder points." if current_user.is_manager
+                 else "Stock levels, prices and reorder points (read-only).") }}
+  {% if current_user.is_manager %}
+    <a href="{{ url_for('inventory.add_part') }}" class="btn btn-primary">
+      <i class="ph ph-plus me-1"></i>{{ t("Add part") }}
+    </a>
+  {% endif %}
+</div>
+
+<form method="get" class="row g-2 mb-3 align-items-end" role="search">
+  <input type="hidden" name="sort" value="{{ args.sort }}">
+  <input type="hidden" name="dir" value="{{ args.dir }}">
+  <div class="col-md-5 col-lg-4">
+    <label for="q" class="form-label small text-muted mb-1">{{ t("Search") }}</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="ph ph-magnifying-glass"></i></span>
+      <input type="search" class="form-control" id="q" name="q" value="{{ args.q }}"
+             placeholder="{{ t('Part number or name') }}">
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <label for="category" class="form-label small text-muted mb-1">{{ t("Category") }}</label>
+    <select class="form-select" id="category" name="category">
+      <option value="">{{ t("All categories") }}</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if args.category == c }}>{{ t(c) }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-2">
+    <label for="status" class="form-label small text-muted mb-1">{{ t("Status") }}</label>
+    <select class="form-select" id="status" name="status">
+      <option value="">{{ t("All") }}</option>
+      {% for value, label in [("ok", "OK"), ("low", "Low"), ("out", "Out")] %}
+        <option value="{{ value }}" {{ 'selected' if args.status == value }}>{{ t(label) }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">{{ t("Apply") }}</button>
+    {% if args.q or args.category or args.status %}
+      <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-secondary">{{ t("Clear") }}</a>
+    {% endif %}
+  </div>
+  <div class="col-auto ms-auto">
+    {# Same search, filters and sort as the table, every page of results. #}
+    <a href="{{ url_for('inventory.export_parts', **args) }}" class="btn btn-outline-secondary">
+      <i class="ph ph-download-simple me-1"></i>{{ t("Export CSV") }}</a>
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  {% if pagination.items %}
+  <div class="table-responsive">
+    <table class="table table-stack table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          {{ sort_th("part_number", "Part number") }}
+          {{ sort_th("name", "Name") }}
+          {{ sort_th("category", "Category") }}
+          {{ sort_th("unit_price", "Price (OMR)", "text-end") }}
+          {{ sort_th("qty_in_stock", "Stock", "text-end") }}
+          {{ sort_th("reorder_point", "Reorder point", "text-end") }}
+          <th scope="col">{{ t("Status") }}</th>
+          {% if current_user.is_manager %}<th scope="col"><span class="visually-hidden">{{ t("Actions") }}</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pagination.items %}
+        <tr>
+          <td class="font-monospace text-nowrap" data-label="{{ t('Part number') }}">{{ p.part_number }}</td>
+          <td class="stack-title">{{ p.name }}</td>
+          <td data-label="{{ t('Category') }}">{{ t(p.category) }}</td>
+          <td class="text-end" data-label="{{ t('Price (OMR)') }}">{{ "%.3f"|format(p.unit_price) }}</td>
+          <td class="text-end fw-semibold" data-label="{{ t('Stock') }}">{{ p.qty_in_stock }}</td>
+          <td class="text-end" data-label="{{ t('Reorder point') }}">{{ p.reorder_point }}</td>
+          <td data-label="{{ t('Status') }}">{{ status_badge(status_of(p)) }}</td>
+          {% if current_user.is_manager %}
+          <td class="text-end text-nowrap stack-actions">
+            <a href="{{ url_for('inventory.edit_part', part_id=p.id) }}" class="btn btn-sm btn-outline-primary"
+               aria-label="{{ t('Edit {part}', part=p.part_number) }}"><i class="ph ph-pencil-simple"></i></a>
+            <form method="post" action="{{ url_for('inventory.delete_part', part_id=p.id) }}" class="d-inline"
+                  onsubmit='return confirm({{ t("Delete part {part}? This cannot be undone.", part=p.part_number)|tojson }});'>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ t('Delete {part}', part=p.part_number) }}">
+                <i class="ph ph-trash"></i>
+              </button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer bg-white text-muted small">{{ pagination.total }} {{ t("part(s)") }}</div>
+  {% else %}
+  <div class="card-body text-center text-muted py-5">
+    <i class="ph ph-tray display-6 d-block mb-2"></i>
+    {{ t("No parts match these filters.") }}
+  </div>
+  {% endif %}
+</div>
+
+{{ pager(pagination, "inventory.index", args, "Parts pages") }}
+{% endblock %}

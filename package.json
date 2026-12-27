@@ -1,0 +1,19 @@
+{
+  "name": "autosys-frontend",
+  "private": true,
+  "description": "React + Framer Motion islands for AutoSys's public pages. Built into app/static/dist (committed), so running the Flask app needs no Node.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "watch": "vite build --watch"
+  },
+  "dependencies": {
+    "framer-motion": "14.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.0",
+    "vite": "8.4.0"
+  }
+}

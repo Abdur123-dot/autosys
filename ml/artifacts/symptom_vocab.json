@@ -1,0 +1,137 @@
+[
+  {
+    "code": "N01",
+    "name": "Squealing noise when braking",
+    "group": "Noise"
+  },
+  {
+    "code": "N02",
+    "name": "Grinding noise when braking",
+    "group": "Noise"
+  },
+  {
+    "code": "N03",
+    "name": "Knocking or ticking from the engine",
+    "group": "Noise"
+  },
+  {
+    "code": "N04",
+    "name": "Clunking over bumps",
+    "group": "Noise"
+  },
+  {
+    "code": "N05",
+    "name": "Whining noise when turning the steering",
+    "group": "Noise"
+  },
+  {
+    "code": "N06",
+    "name": "Loud rattling or roaring from underneath",
+    "group": "Noise"
+  },
+  {
+    "code": "W01",
+    "name": "Check engine light on",
+    "group": "Warning lights"
+  },
+  {
+    "code": "W02",
+    "name": "Battery / charging light on",
+    "group": "Warning lights"
+  },
+  {
+    "code": "W03",
+    "name": "ABS warning light on",
+    "group": "Warning lights"
+  },
+  {
+    "code": "W04",
+    "name": "Temperature warning light on",
+    "group": "Warning lights"
+  },
+  {
+    "code": "W05",
+    "name": "Oil pressure light on",
+    "group": "Warning lights"
+  },
+  {
+    "code": "L01",
+    "name": "Coolant leak (green or orange fluid)",
+    "group": "Leaks"
+  },
+  {
+    "code": "L02",
+    "name": "Oil leak under the engine",
+    "group": "Leaks"
+  },
+  {
+    "code": "L03",
+    "name": "Red fluid leak (transmission or power steering)",
+    "group": "Leaks"
+  },
+  {
+    "code": "L04",
+    "name": "Brake fluid leak near a wheel",
+    "group": "Leaks"
+  },
+  {
+    "code": "P01",
+    "name": "Engine cranks but will not start",
+    "group": "Performance"
+  },
+  {
+    "code": "P02",
+    "name": "Rough idle or engine misfire",
+    "group": "Performance"
+  },
+  {
+    "code": "P03",
+    "name": "Loss of power when accelerating",
+    "group": "Performance"
+  },
+  {
+    "code": "P04",
+    "name": "Gears slipping or delayed shifting",
+    "group": "Performance"
+  },
+  {
+    "code": "P05",
+    "name": "Engine overheating",
+    "group": "Performance"
+  },
+  {
+    "code": "P06",
+    "name": "Dim lights or intermittent electrical faults",
+    "group": "Performance"
+  },
+  {
+    "code": "S01",
+    "name": "Burning smell",
+    "group": "Smell & Smoke"
+  },
+  {
+    "code": "S02",
+    "name": "Blue or white smoke from the exhaust",
+    "group": "Smell & Smoke"
+  },
+  {
+    "code": "S03",
+    "name": "Strong fuel smell",
+    "group": "Smell & Smoke"
+  },
+  {
+    "code": "H01",
+    "name": "Vehicle pulls to one side",
+    "group": "Handling"
+  },
+  {
+    "code": "H02",
+    "name": "Steering wheel vibrates",
+    "group": "Handling"
+  },
+  {
+    "code": "H03",
+    "name": "Soft or spongy brake pedal",
+    "group": "Handling"
+  }
+]

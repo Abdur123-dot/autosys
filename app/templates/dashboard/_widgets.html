@@ -1,0 +1,81 @@
+{# Building blocks shared by the manager and technician dashboards. #}
+
+{# One figure card: icon in a coloured square, big number, label, short note.
+   tone: "red", "blue" or "black" (the icon square); dark=True for a black card. #}
+{% macro stat_card(icon, label, value, note=None, href=None, tone="black", dark=False, rise=1) %}
+  <div class="col-6 col-lg-3">
+    {% if href %}<a class="kpi{{ ' kpi-dark' if dark }} rise rise-{{ rise }}" href="{{ href }}">{% else %}<div class="kpi{{ ' kpi-dark' if dark }} rise rise-{{ rise }}">{% endif %}
+      <div class="kpi-top"><span class="kpi-label">{{ t(label) }}</span>
+        <span class="kpi-icon is-{{ tone }}" aria-hidden="true"><i class="ph ph-{{ icon|ph }}"></i></span></div>
+      <div class="kpi-value">{{ value }}</div>
+      {% if note %}<div class="kpi-note">{{ t(note) }}</div>{% endif %}
+    {% if href %}</a>{% else %}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{# Message shown in place of a chart or table that has no data yet. #}
+{% macro empty_state(icon, text) %}
+  <div class="text-center text-muted py-5 small">
+    <span class="kpi-icon is-black d-inline-grid mb-3" aria-hidden="true"><i class="ph ph-{{ icon|ph }}"></i></span>
+    <div>{{ t(text) }}</div>
+  </div>
+{% endmacro %}
+
+{# Recent diagnoses: vehicle, predicted vs confirmed fault, technician. #}
+{% macro diagnoses_table(diagnoses, show_user=True) %}
+  <div class="table-responsive">
+    <table class="table table-stack table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">{{ t("Date") }}</th>
+          <th scope="col">{{ t("Vehicle") }}</th>
+          <th scope="col">{{ t("Predicted") }}</th>
+          <th scope="col">{{ t("Confirmed") }}</th>
+          {% if show_user %}<th scope="col">{{ t("Technician") }}</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in diagnoses %}
+        {% set changed = d.confirmed_fault and d.confirmed_fault_id != d.predicted_fault_id %}
+        <tr class="{{ 'table-warning' if changed }}">
+          <td data-label="{{ t('Number') }}"><a href="{{ url_for('diagnosis.detail', diagnosis_id=d.id) }}">{{ d.id }}</a></td>
+          <td class="text-nowrap" data-label="{{ t('Date') }}">{{ d.created_at|day("%d %b %H:%M") }}</td>
+          <td class="stack-title">{{ d.make }} {{ d.model }}</td>
+          <td data-label="{{ t('Predicted') }}">{{ t(d.predicted_fault.name) if d.predicted_fault else "—" }}</td>
+          <td data-label="{{ t('Confirmed') }}">
+            {% if d.confirmed_fault %}{{ t(d.confirmed_fault.name) }}
+              {% if changed %}<span class="badge text-bg-warning">{{ t("Differs") }}</span>{% endif %}
+            {% else %}<span class="badge text-bg-light border">{{ t("Not confirmed") }}</span>{% endif %}
+          </td>
+          {% if show_user %}<td data-label="{{ t('Technician') }}">{{ d.user.name }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endmacro %}
+
+{# Command banner: black panel across the top with what needs attention today
+   (each alert is a link) and the main actions. `alerts` is a list of
+   (tone, icon, text, href) with tone "red", "blue" or "plain". #}
+{% macro command_banner(title, today, alerts, actions) %}
+  <section class="command rise" aria-labelledby="command-title">
+    <div class="command-main">
+      <p class="command-date"><span class="live-dot" aria-hidden="true"></span>{{ today|day("%A %d %B %Y") }}</p>
+      <h1 class="command-title" id="command-title">{{ title }}</h1>
+      {% if alerts %}
+      <ul class="command-alerts" role="list">
+        {% for tone, icon, text, href in alerts %}
+        <li><a class="alert-chip is-{{ tone }}" href="{{ href }}"><i class="ph ph-{{ icon }}" aria-hidden="true"></i>{{ text }}<i class="ph ph-arrow-right chip-go" aria-hidden="true"></i></a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    <div class="command-actions">
+      {% for primary, icon, text, href in actions %}
+      <a class="btn {{ 'btn-primary' if primary else 'btn-command' }}" href="{{ href }}"><i class="ph ph-{{ icon }}" aria-hidden="true"></i>{{ t(text) }}</a>
+      {% endfor %}
+    </div>
+  </section>
+{% endmacro %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field %}
+{% block title %}{{ t("Sign in") }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-sm-10 col-md-7 col-lg-5">
+    <div class="card border-0 shadow-sm mt-md-4">
+      <div class="card-body p-4">
+        <div class="text-center mb-4">
+          <i class="ph ph-wrench display-5 text-primary"></i>
+          <h1 class="h4 mt-2 mb-1">{{ t("Sign in to AutoSys") }}</h1>
+          <p class="text-muted small mb-0">{{ t("Fault diagnosis and parts inventory for your workshop") }}</p>
+        </div>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          {{ render_field(form.email, autocomplete="username", autofocus=true) }}
+          {{ render_field(form.password, autocomplete="current-password") }}
+          <div class="form-check mb-3">
+            {{ form.remember(class="form-check-input") }}
+            {{ form.remember.label(text=t(form.remember.label.text), class="form-check-label") }}
+          </div>
+          {{ form.submit(class="btn btn-primary w-100", value=t(form.submit.label.text)) }}
+        </form>
+      </div>
+    </div>
+    <p class="text-center text-muted small mt-3">
+      {{ t("New technician accounts are created by the workshop manager.") }}
+    </p>
+
+    {# Demo accounts (development only, SHOW_DEMO_ACCOUNTS): the landing page's
+       "Try the live demo" links here. Buttons fill the form; the details are
+       also shown as text so they work without JavaScript. #}
+    {% if demo_accounts %}
+    <div class="card border-0 shadow-sm mt-3" id="demo">
+      <div class="card-body">
+        <h2 class="h6 mb-1">{{ t("Try the demo") }}</h2>
+        <p class="small text-muted mb-3">{{ t("Sample data only. Choose an account to fill in the form, then sign in.") }}</p>
+        <div class="d-grid gap-2">
+          {% for acc in demo_accounts %}
+          <button type="button" class="btn btn-outline-secondary text-start" data-demo-email="{{ acc.email }}"
+                  data-demo-password="{{ acc.password }}">
+            <span class="fw-semibold text-capitalize">{{ t(acc.role|capitalize) }}</span>
+            <span class="d-block small text-muted" dir="ltr">{{ acc.email }} · {{ acc.password }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if demo_accounts %}
+<script>
+  // Fill the sign-in form with the chosen demo account and focus the button.
+  document.querySelectorAll("[data-demo-email]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      document.getElementById("email").value = button.dataset.demoEmail;
+      document.getElementById("password").value = button.dataset.demoPassword;
+      document.querySelector("form [type=submit]").focus();
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

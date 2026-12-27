@@ -1,0 +1,7 @@
+Model,cv_macro_f1,accuracy,macro_precision,macro_recall,macro_f1,top3_accuracy,best_params
+Majority baseline,0.0339,0.1570,0.0196,0.1250,0.0339,0.4710,-
+Logistic Regression,0.5766,0.6337,0.5986,0.5876,0.5770,0.8545,"{""C"": 1.0, ""class_weight"": ""sqrt""}"
+Decision Tree,0.5735,0.6345,0.5965,0.5886,0.5763,0.8501,"{""class_weight"": ""sqrt"", ""max_depth"": null, ""min_samples_leaf"": 5}"
+Random Forest,0.5743,0.6350,0.5966,0.5868,0.5780,0.8503,"{""class_weight"": ""sqrt"", ""max_depth"": 20, ""min_samples_leaf"": 1}"
+Random Forest (leaf>=5),0.5724,0.6345,0.5970,0.5871,0.5772,0.8519,"{""class_weight"": ""sqrt"", ""max_depth"": null, ""min_samples_leaf"": 5}"
+KNN,0.5504,0.6434,0.6221,0.5351,0.5465,0.8422,"{""metric"": ""jaccard"", ""n_neighbors"": 31, ""weights"": ""distance""}"

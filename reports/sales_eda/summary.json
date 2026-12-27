@@ -1,0 +1,62 @@
+{
+  "dataset": "carparts (Hyndman et al., R package expsmooth)",
+  "source_months": [
+    "1998-01",
+    "2002-03"
+  ],
+  "n_months": 51,
+  "n_series_total": 2674,
+  "n_series_with_missing": 165,
+  "abc_limits": [
+    0.8,
+    0.95
+  ],
+  "abc_class_counts": {
+    "A": 1212,
+    "B": 769,
+    "C": 693
+  },
+  "selection_rule": "top 30 by total units, complete, >= 18 non-zero months",
+  "selected_abc_ranks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    13,
+    14,
+    20,
+    21,
+    22,
+    24,
+    25,
+    26,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    37,
+    38,
+    39
+  ],
+  "shifted_months_as_of_run": [
+    "2022-08-01",
+    "2026-10-01"
+  ],
+  "mean_pct_zero_months": 36.6,
+  "demand_class_counts": {
+    "intermittent": 21,
+    "lumpy": 9
+  },
+  "units_per_month_mean": 1.673
+}

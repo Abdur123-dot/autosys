@@ -1,0 +1,123 @@
+{
+  "_how_matching_works": [
+    "Used by ml/prepare_diagnosis_data.py to turn NHTSA complaint text into symptom columns (1 = present).",
+    "Text is lower-cased before matching.",
+    "A symptom is present if ANY group in 'any_of' matches. A group matches when ALL of its terms appear somewhere in the text.",
+    "Each term is matched as a whole word or phrase: 'oil leak' matches 'oil leak' but not 'oil leakage'.",
+    "A term ending in * is a word stem and matches any ending: 'squeal*' matches squeal, squeals, squealing.",
+    "Phrases listed in 'ignore' are removed from the text before that symptom is checked, to avoid known false matches (e.g. 'lost power steering' is not 'loss of engine power').",
+    "Symptom codes must match ml/artifacts/symptom_vocab.json exactly."
+  ],
+  "rules": {
+    "N01": {
+      "name": "Squealing noise when braking",
+      "any_of": [["squeal*", "brak*"], ["squeak*", "brak*"]]
+    },
+    "N02": {
+      "name": "Grinding noise when braking",
+      "any_of": [["grind*", "brak*"]]
+    },
+    "N03": {
+      "name": "Knocking or ticking from the engine",
+      "any_of": [["knock*", "engine"], ["tick*", "engine"], ["rod knock*"]]
+    },
+    "N04": {
+      "name": "Clunking over bumps",
+      "any_of": [["clunk*"], ["knock*", "bump*"], ["thud*", "bump*"]]
+    },
+    "N05": {
+      "name": "Whining noise when turning the steering",
+      "any_of": [["whin*", "steer*"], ["groan*", "steer*"], ["whin*", "turn*"]]
+    },
+    "N06": {
+      "name": "Loud rattling or roaring from underneath",
+      "any_of": [["rattl*", "underneath"], ["rattl*", "exhaust"], ["roar*"], ["loud", "exhaust"]]
+    },
+    "W01": {
+      "name": "Check engine light on",
+      "any_of": [["check engine"], ["engine light"], ["malfunction indicator"], ["service engine soon"]]
+    },
+    "W02": {
+      "name": "Battery / charging light on",
+      "any_of": [["battery light"], ["battery warning"], ["charging light"], ["charging system warning"], ["alternator light"]]
+    },
+    "W03": {
+      "name": "ABS warning light on",
+      "any_of": [["abs light"], ["abs warning"], ["abs indicator"], ["anti-lock", "light"], ["antilock", "light"]]
+    },
+    "W04": {
+      "name": "Temperature warning light on",
+      "any_of": [["temperature light"], ["temperature warning"], ["temp light"], ["temperature gauge"], ["temp gauge"]]
+    },
+    "W05": {
+      "name": "Oil pressure light on",
+      "any_of": [["oil pressure"], ["oil light"]]
+    },
+    "L01": {
+      "name": "Coolant leak (green or orange fluid)",
+      "any_of": [["coolant", "leak*"], ["antifreeze", "leak*"], ["coolant loss"], ["losing coolant"]]
+    },
+    "L02": {
+      "name": "Oil leak under the engine",
+      "any_of": [["oil leak*"], ["leaking oil"], ["leaks oil"]]
+    },
+    "L03": {
+      "name": "Red fluid leak (transmission or power steering)",
+      "any_of": [["transmission fluid", "leak*"], ["power steering fluid", "leak*"], ["red fluid"]]
+    },
+    "L04": {
+      "name": "Brake fluid leak near a wheel",
+      "any_of": [["brake fluid", "leak*"], ["leaking brake fluid"]]
+    },
+    "P01": {
+      "name": "Engine cranks but will not start",
+      "any_of": [["no start"], ["not start"], ["won't start"], ["wouldn't start"], ["fail* to start"], ["crank*", "start*"]]
+    },
+    "P02": {
+      "name": "Rough idle or engine misfire",
+      "any_of": [["misfir*"], ["rough idle"], ["idles rough"], ["idling rough"], ["running rough"], ["runs rough"]]
+    },
+    "P03": {
+      "name": "Loss of power when accelerating",
+      "any_of": [["loss of power"], ["lost power"], ["loses power"], ["losing power"], ["power loss"], ["hesitat*"], ["limp mode"], ["reduced power"]],
+      "ignore": ["power steering", "power brake", "power brakes"]
+    },
+    "P04": {
+      "name": "Gears slipping or delayed shifting",
+      "any_of": [["slip*", "gear*"], ["transmission", "slip*"], ["delay*", "shift*"], ["hard shift*"], ["harsh shift*"], ["shift* hard"], ["jerk*", "shift*"], ["won't shift"]]
+    },
+    "P05": {
+      "name": "Engine overheating",
+      "any_of": [["overheat*"], ["over heat*"], ["running hot"]]
+    },
+    "P06": {
+      "name": "Dim lights or intermittent electrical faults",
+      "any_of": [["dim"], ["dimm*"], ["flicker*"], ["electrical problem*"], ["electrical issue*"], ["electrical malfunction*"], ["intermittent*", "electrical"]]
+    },
+    "S01": {
+      "name": "Burning smell",
+      "any_of": [["burning smell"], ["burning odor"], ["burnt smell"], ["smell*", "burn*"]]
+    },
+    "S02": {
+      "name": "Blue or white smoke from the exhaust",
+      "any_of": [["smok*", "exhaust"], ["smok*", "tailpipe"], ["blue smoke"], ["white smoke"]]
+    },
+    "S03": {
+      "name": "Strong fuel smell",
+      "any_of": [["gas smell"], ["fuel smell"], ["gasoline smell"], ["smell of gas*"], ["smell of fuel"], ["smells like gas*"], ["fuel odor"], ["gas odor"], ["gas fumes"], ["fuel fumes"]]
+    },
+    "H01": {
+      "name": "Vehicle pulls to one side",
+      "any_of": [["pulls to"], ["pulled to"], ["pulling to"], ["drift*", "left"], ["drift*", "right"]],
+      "ignore": ["pulled over", "pulled to the side of the road", "pulled to the shoulder", "pulled into"]
+    },
+    "H02": {
+      "name": "Steering wheel vibrates",
+      "any_of": [["steering wheel", "vibrat*"], ["steering wheel", "shak*"], ["shimm*"]]
+    },
+    "H03": {
+      "name": "Soft or spongy brake pedal",
+      "any_of": [["spongy"], ["soft pedal"], ["soft brake*"], ["brake pedal", "soft"], ["brake pedal", "floor"]]
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, pager %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+{{ page_header("Audit log", "journal-text", "Who did what and when, newest first. Times are UTC.") }}
+
+<form method="get" class="row g-2 mb-3 align-items-end">
+  <div class="col-sm-6 col-lg-3">
+    <label for="action" class="form-label small text-muted mb-1">Action</label>
+    <select class="form-select" id="action" name="action">
+      <option value="">All actions</option>
+      {% for a in actions %}<option value="{{ a }}" {{ 'selected' if a == filters.action }}>{{ a }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <label for="user" class="form-label small text-muted mb-1">User</label>
+    <select class="form-select" id="user" name="user">
+      <option value="">Everyone</option>
+      <option value="0" {{ 'selected' if filters.user == '0' }}>No user (system, seed, failed login)</option>
+      {% for u in users %}<option value="{{ u.id }}" {{ 'selected' if filters.user == u.id|string }}>{{ u.name }} ({{ u.role }})</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-lg-2">
+    <label for="date_from" class="form-label small text-muted mb-1">From</label>
+    <input type="date" class="form-control" id="date_from" name="date_from" value="{{ filters.date_from or '' }}">
+  </div>
+  <div class="col-6 col-lg-2">
+    <label for="date_to" class="form-label small text-muted mb-1">To</label>
+    <input type="date" class="form-control" id="date_to" name="date_to" value="{{ filters.date_to or '' }}">
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if filters.action or filters.user or filters.date_from or filters.date_to %}
+      <a href="{{ url_for('admin.audit_log') }}" class="btn btn-outline-secondary">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  {% if pagination.items %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th scope="col">Time</th><th scope="col">User</th><th scope="col">Action</th>
+            <th scope="col">Record</th><th scope="col">Details</th></tr>
+      </thead>
+      <tbody>
+        {% for e in pagination.items %}
+        <tr>
+          <td class="text-nowrap">{{ e.created_at.strftime("%d %b %Y %H:%M:%S") }}</td>
+          <td>{{ e.user.name if e.user else "—" }}</td>
+          <td><span class="badge text-bg-light border font-monospace">{{ e.action }}</span></td>
+          <td class="text-nowrap">
+            {% if e.entity == "diagnosis" and e.entity_id %}
+              <a href="{{ url_for('diagnosis.detail', diagnosis_id=e.entity_id) }}">diagnosis #{{ e.entity_id }}</a>
+            {% elif e.entity %}{{ e.entity }}{% if e.entity_id %} #{{ e.entity_id }}{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td style="max-width: 32rem">
+            {% set details = details_of(e) %}
+            {% if details is mapping %}
+              {% for key, value in details.items() %}
+                <span class="me-2"><span class="text-muted">{{ key }}:</span>
+                  {{ value|tojson if value is not string else value }}</span>
+              {% endfor %}
+            {% elif details %}{{ details|tojson if details is not string else details }}{% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer bg-white small text-muted">{{ pagination.total }} entr{{ 'y' if pagination.total == 1 else 'ies' }}</div>
+  {% else %}
+  <div class="card-body text-center text-muted py-5">
+    <i class="ph ph-file-x display-6 d-block mb-2"></i>No audit entries match these filters.
+  </div>
+  {% endif %}
+</div>
+
+{{ pager(pagination, "admin.audit_log",
+         {"action": filters.action, "user": filters.user,
+          "date_from": filters.date_from or "", "date_to": filters.date_to or ""}, "Audit log pages") }}
+{% endblock %}

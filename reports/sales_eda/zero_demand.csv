@@ -1,0 +1,31 @@
+part_number,part_name,series_id,abc_class,total_units,mean_monthly,pct_zero_months,adi,cv2,demand_class
+ENG-1004,Oil Filter,21017605,A,89,1.745,31.373,1.457,0.357,intermittent
+ENG-1003,Engine Oil 5W-30 Synthetic 4L,21055552,A,89,1.745,50.980,2.040,0.638,lumpy
+ENG-1001,Spark Plug (Iridium),21311629,A,89,1.745,29.412,1.417,0.277,intermittent
+BRK-2001,Front Brake Pad Set,21311636,A,89,1.745,29.412,1.417,0.368,intermittent
+BRK-2002,Rear Brake Pad Set,21058581,A,88,1.725,39.216,1.645,0.361,intermittent
+ELE-3004,Headlight Bulb H4,21059522,A,88,1.725,33.333,1.500,0.440,intermittent
+COO-6004,Coolant Concentrate 4L,21052134,A,87,1.706,31.373,1.457,0.420,intermittent
+BRK-2004,Brake Fluid DOT 4 1L,21057418,A,87,1.706,25.490,1.342,0.361,intermittent
+SUS-5006,Power Steering Fluid 1L,21046675,A,86,1.686,39.216,1.645,0.366,intermittent
+TRN-4001,Automatic Transmission Fluid 4L,21050877,A,86,1.686,39.216,1.645,0.442,intermittent
+FUE-7002,Fuel Filter,21137177,A,86,1.686,27.451,1.378,0.381,intermittent
+SUS-5005,Stabilizer Link,52467233,A,86,1.686,37.255,1.594,0.445,intermittent
+BRK-2003,Front Brake Disc (Rotor),90062622,A,86,1.686,58.824,2.429,0.352,intermittent
+ELE-3001,Car Battery 12V 70Ah,21049007,A,85,1.667,43.137,1.759,0.626,lumpy
+SUS-5003,Outer Tie Rod End,21049117,A,85,1.667,25.490,1.342,0.457,intermittent
+SUS-5004,Lower Ball Joint,21049767,A,85,1.667,54.902,2.217,0.939,lumpy
+EXH-8003,Exhaust Manifold Gasket,21069736,A,85,1.667,29.412,1.417,0.430,intermittent
+COO-6005,Upper Radiator Hose,21107875,A,85,1.667,29.412,1.417,0.330,intermittent
+ENG-1002,Ignition Coil,21312265,A,85,1.667,29.412,1.417,0.390,intermittent
+EXH-8001,Oxygen (Lambda) Sensor,21048872,A,84,1.647,37.255,1.594,0.497,lumpy
+SUS-5001,Front Shock Absorber,21049188,A,84,1.647,31.373,1.457,0.448,intermittent
+SUS-5002,Rear Shock Absorber,21049438,A,84,1.647,31.373,1.457,0.488,intermittent
+COO-6003,Thermostat with Gasket,21053435,A,84,1.647,25.490,1.342,0.497,lumpy
+FUE-7003,Fuel Injector,21048537,A,83,1.627,41.176,1.700,0.633,lumpy
+ENG-1006,Valve Cover Gasket,21049942,A,83,1.627,27.451,1.378,0.552,lumpy
+BRK-2006,ABS Wheel Speed Sensor,21050899,A,83,1.627,33.333,1.500,0.426,intermittent
+ELE-3005,Crankshaft Position Sensor,21055608,A,83,1.627,35.294,1.545,0.509,lumpy
+TRN-4002,Transmission Filter Kit,21019428,A,82,1.608,60.784,2.550,0.410,intermittent
+COO-6002,Water Pump,21033994,A,82,1.608,64.706,2.833,0.547,lumpy
+TRN-4005,CV Axle Assembly,21050475,A,82,1.608,25.490,1.342,0.300,intermittent

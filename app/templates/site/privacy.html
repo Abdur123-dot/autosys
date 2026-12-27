@@ -1,0 +1,30 @@
+{% extends "site/_page.html" %}
+{% block title %}Privacy · AutoSys{% endblock %}
+{% block description %}What AutoSys stores, and what it never stores.{% endblock %}
+{% block content %}
+<section class="section hero-small">
+  <div class="container prose">
+    <h1 class="heading-4">Privacy</h1>
+    <p class="body-3 muted">AutoSys is built to keep as little personal data as a workshop needs.</p>
+
+    <h2 class="heading-6">What is stored</h2>
+    <ul class="body-3">
+      <li>Vehicle details for each diagnosis: make, model, year and mileage, with the symptoms ticked and any scan codes. Notes typed to find symptoms are not kept.</li>
+      <li>Staff accounts: name, email address, role and a salted hash of the password (never the password itself).</li>
+      <li>Parts, stock movements and forecasts.</li>
+      <li>An audit log of key actions, such as sign in, diagnosis, confirmation and stock changes, with the staff member and time.</li>
+    </ul>
+
+    <h2 class="heading-6">What is never stored</h2>
+    <ul class="body-3">
+      <li>Customer names, phone numbers, addresses or plate numbers.</li>
+      <li>Payment details of any kind.</li>
+    </ul>
+
+    <h2 class="heading-6">Where it is kept</h2>
+    <p class="body-3">All data stays in one database file on the computer that runs AutoSys. No workshop data
+      is sent to an outside service. A session cookie keeps staff signed in, and your
+      theme and language choices are remembered in your own browser.</p>
+  </div>
+</section>
+{% endblock %}

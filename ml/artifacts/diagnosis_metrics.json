@@ -1,0 +1,248 @@
+{
+  "best_model": "Logistic Regression (uncalibrated)",
+  "base_model": "Logistic Regression",
+  "calibrated": false,
+  "version": "20261226-121920",
+  "trained_at": "2026-12-26T12:19:20",
+  "selected_by": "simplest model within 0.005 of the best stratified 5-fold CV macro-F1 on the training set; calibrated version shipped only if better on both test log loss and Brier score without lowering test macro-F1",
+  "tied_models": [
+    "Logistic Regression",
+    "Random Forest",
+    "Decision Tree",
+    "Random Forest (leaf>=5)"
+  ],
+  "random_state": 42,
+  "train_rows": 15285,
+  "test_rows": 3822,
+  "workshop": {
+    "available": 0,
+    "dropped": 0,
+    "minimum": 100,
+    "used": false,
+    "reason": "0 confirmed diagnoses, 100 needed"
+  },
+  "registry_metrics": {
+    "cv_macro_f1": 0.5766,
+    "accuracy": 0.6337,
+    "macro_precision": 0.5986,
+    "macro_recall": 0.5876,
+    "macro_f1": 0.577,
+    "top3_accuracy": 0.8545,
+    "log_loss": 1.0767,
+    "brier_score": 0.4775,
+    "best_params": {
+      "C": 1.0,
+      "class_weight": "sqrt"
+    },
+    "calibrated": false
+  },
+  "models": [
+    {
+      "Model": "Majority baseline",
+      "cv_macro_f1": 0.0339270568,
+      "accuracy": 0.1569858713,
+      "macro_precision": 0.0196232339,
+      "macro_recall": 0.125,
+      "macro_f1": 0.0339213026,
+      "top3_accuracy": 0.4709576138,
+      "best_params": "-"
+    },
+    {
+      "Model": "Logistic Regression",
+      "cv_macro_f1": 0.5766330974,
+      "accuracy": 0.6336996337,
+      "macro_precision": 0.5985835642,
+      "macro_recall": 0.587618936,
+      "macro_f1": 0.576958933,
+      "top3_accuracy": 0.854526426,
+      "best_params": "{\"C\": 1.0, \"class_weight\": \"sqrt\"}"
+    },
+    {
+      "Model": "Decision Tree",
+      "cv_macro_f1": 0.5735264259,
+      "accuracy": 0.6344845631,
+      "macro_precision": 0.5965178902,
+      "macro_recall": 0.5886085584,
+      "macro_f1": 0.5762979549,
+      "top3_accuracy": 0.8500784929,
+      "best_params": "{\"class_weight\": \"sqrt\", \"max_depth\": null, \"min_samples_leaf\": 5}"
+    },
+    {
+      "Model": "Random Forest",
+      "cv_macro_f1": 0.5742852625,
+      "accuracy": 0.6350078493,
+      "macro_precision": 0.5965596639,
+      "macro_recall": 0.586764191,
+      "macro_f1": 0.5779841974,
+      "top3_accuracy": 0.8503401361,
+      "best_params": "{\"class_weight\": \"sqrt\", \"max_depth\": 20, \"min_samples_leaf\": 1}"
+    },
+    {
+      "Model": "Random Forest (leaf>=5)",
+      "cv_macro_f1": 0.5723648522,
+      "accuracy": 0.6344845631,
+      "macro_precision": 0.5970499876,
+      "macro_recall": 0.5870977119,
+      "macro_f1": 0.5771599709,
+      "top3_accuracy": 0.8519099948,
+      "best_params": "{\"class_weight\": \"sqrt\", \"max_depth\": null, \"min_samples_leaf\": 5}"
+    },
+    {
+      "Model": "KNN",
+      "cv_macro_f1": 0.5504176033,
+      "accuracy": 0.6433804291,
+      "macro_precision": 0.6220505404,
+      "macro_recall": 0.5350904914,
+      "macro_f1": 0.5464683513,
+      "top3_accuracy": 0.8422291994,
+      "best_params": "{\"metric\": \"jaccard\", \"n_neighbors\": 31, \"weights\": \"distance\"}"
+    }
+  ],
+  "class_weight_comparison": [
+    {
+      "class_weight": "None",
+      "C": 10.0,
+      "cv_macro_f1": 0.5489122004,
+      "accuracy": 0.6444270016,
+      "macro_f1": 0.5661929289,
+      "top3_accuracy": 0.8655154369,
+      "cooling_precision": 0.3939393939,
+      "cooling_recall": 0.1397849462,
+      "exhaust_precision": 0.4459459459,
+      "exhaust_recall": 0.2558139535
+    },
+    {
+      "class_weight": "balanced",
+      "C": 10.0,
+      "cv_macro_f1": 0.555757403,
+      "accuracy": 0.5923600209,
+      "macro_f1": 0.5458650603,
+      "top3_accuracy": 0.8498168498,
+      "cooling_precision": 0.2014925373,
+      "cooling_recall": 0.5806451613,
+      "exhaust_precision": 0.1322834646,
+      "exhaust_recall": 0.6511627907
+    },
+    {
+      "class_weight": "sqrt",
+      "C": 1.0,
+      "cv_macro_f1": 0.5766330974,
+      "accuracy": 0.6336996337,
+      "macro_f1": 0.576958933,
+      "top3_accuracy": 0.854526426,
+      "cooling_precision": 0.2279069767,
+      "cooling_recall": 0.5268817204,
+      "exhaust_precision": 0.4186046512,
+      "exhaust_recall": 0.2790697674
+    }
+  ],
+  "calibration_comparison": [
+    {
+      "Model": "Logistic Regression (uncalibrated)",
+      "log_loss": 1.0766933225,
+      "brier_score": 0.477453825,
+      "accuracy": 0.6336996337,
+      "macro_precision": 0.5985835642,
+      "macro_recall": 0.587618936,
+      "macro_f1": 0.576958933,
+      "top3_accuracy": 0.854526426
+    },
+    {
+      "Model": "Logistic Regression (calibrated)",
+      "log_loss": 1.1064101307,
+      "brier_score": 0.4910249912,
+      "accuracy": 0.6444270016,
+      "macro_precision": 0.5832612458,
+      "macro_recall": 0.5298594961,
+      "macro_f1": 0.5343645493,
+      "top3_accuracy": 0.8676085819
+    }
+  ],
+  "per_class": [
+    {
+      "Fault": "Brakes",
+      "precision": 0.9349593496,
+      "recall": 0.7666666667,
+      "f1-score": 0.8424908425,
+      "support": 600
+    },
+    {
+      "Fault": "Cooling",
+      "precision": 0.2279069767,
+      "recall": 0.5268817204,
+      "f1-score": 0.3181818182,
+      "support": 93
+    },
+    {
+      "Fault": "Electrical",
+      "precision": 0.672985782,
+      "recall": 0.71,
+      "f1-score": 0.6909975669,
+      "support": 600
+    },
+    {
+      "Fault": "Engine",
+      "precision": 0.6890080429,
+      "recall": 0.4283333333,
+      "f1-score": 0.5282631038,
+      "support": 600
+    },
+    {
+      "Fault": "Exhaust",
+      "precision": 0.4186046512,
+      "recall": 0.2790697674,
+      "f1-score": 0.3348837209,
+      "support": 129
+    },
+    {
+      "Fault": "Fuel System",
+      "precision": 0.4591961023,
+      "recall": 0.6283333333,
+      "f1-score": 0.5306122449,
+      "support": 600
+    },
+    {
+      "Fault": "Steering & Suspension",
+      "precision": 0.8240740741,
+      "recall": 0.7416666667,
+      "f1-score": 0.7807017544,
+      "support": 600
+    },
+    {
+      "Fault": "Transmission",
+      "precision": 0.5619335347,
+      "recall": 0.62,
+      "f1-score": 0.589540412,
+      "support": 600
+    }
+  ],
+  "permutation_importance": {
+    "P06": 0.06559050971985961,
+    "P04": 0.05755259577069991,
+    "H03": 0.05664617753342512,
+    "S03": 0.04658049959911579,
+    "W01": 0.04297969508342,
+    "W03": 0.032208492000723885,
+    "P03": 0.03146538845054606,
+    "N06": 0.028090642531559417,
+    "N03": 0.025356533738064145,
+    "N02": 0.020138924942677983,
+    "L01": 0.01905398733763878,
+    "N01": 0.017571889913793215,
+    "P01": 0.016366042512041414,
+    "H02": 0.015611077980563891,
+    "L04": 0.014929635934655915,
+    "P02": 0.012458054459850643,
+    "W05": 0.010577445534021868,
+    "S02": 0.01049359334387221,
+    "P05": 0.009617213107494072,
+    "L02": 0.007816042442980519,
+    "S01": 0.007132557520898719,
+    "H01": 0.006225200832441114,
+    "N04": 0.005614790824724691,
+    "W02": 0.004125007063648023,
+    "W04": 0.003945312940312895,
+    "L03": 0.0034255557001043545,
+    "N05": 0.0025504648519371507
+  }
+}

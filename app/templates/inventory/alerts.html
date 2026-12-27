@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, status_badge %}
+{% block title %}{{ t("Low-stock alerts") }}{% endblock %}
+{% block content %}
+{{ page_header("Low-stock alerts", "exclamation-triangle",
+               "Parts at or below their reorder point (s), furthest below first. Suggested order "
+               ~ "= order-up-to level S - stock, where S = s + 3-month forecast "
+               ~ "(blank if the part has no forecast).") }}
+
+<div class="card border-0 shadow-sm">
+  {% if parts %}
+  <div class="table-responsive">
+    <table class="table table-stack table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">{{ t("Part number") }}</th>
+          <th scope="col">{{ t("Name") }}</th>
+          <th scope="col">{{ t("Category") }}</th>
+          <th scope="col" class="text-end">{{ t("Stock") }}</th>
+          <th scope="col" class="text-end">{{ t("Reorder point") }}</th>
+          <th scope="col" class="text-end">{{ t("Below by") }}</th>
+          <th scope="col" class="text-end">{{ t("Lead time") }}</th>
+          <th scope="col" class="text-end">{{ t("Suggested order") }}</th>
+          <th scope="col">{{ t("Status") }}</th>
+          {% if current_user.is_manager %}<th scope="col"><span class="visually-hidden">{{ t("Actions") }}</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in parts %}
+        <tr>
+          <td class="font-monospace text-nowrap" data-label="{{ t('Part number') }}">{{ p.part_number }}</td>
+          <td class="stack-title">{{ p.name }}</td>
+          <td data-label="{{ t('Category') }}">{{ t(p.category) }}</td>
+          <td class="text-end fw-semibold" data-label="{{ t('Stock') }}">{{ p.qty_in_stock }}</td>
+          <td class="text-end" data-label="{{ t('Reorder point') }}">{{ p.reorder_point }}</td>
+          <td class="text-end" data-label="{{ t('Below by') }}">{{ p.reorder_point - p.qty_in_stock }}</td>
+          <td class="text-end text-nowrap" data-label="{{ t('Lead time') }}">{{ t("{count} days", count=p.lead_time_days) }}</td>
+          <td class="text-end fw-semibold" data-label="{{ t('Suggested order') }}">{{ suggested.get(p.id, "") }}</td>
+          <td data-label="{{ t('Status') }}">{{ status_badge(status_of(p)) }}</td>
+          {% if current_user.is_manager %}
+          <td class="text-end stack-actions">
+            <a href="{{ url_for('inventory.movements', part_id=p.id, type='restock') }}"
+               class="btn btn-sm btn-outline-success text-nowrap">
+              <i class="ph ph-tray-arrow-down me-1"></i>{{ t("Restock") }}
+            </a>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer bg-white text-muted small">{{ parts|length }} {{ t("part(s) need reordering") }}</div>
+  {% else %}
+  <div class="card-body text-center text-muted py-5">
+    <i class="ph ph-check-circle display-6 d-block mb-2 text-success"></i>
+    {{ t("All parts are above their reorder point.") }}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

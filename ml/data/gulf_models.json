@@ -1,0 +1,27 @@
+{
+  "note": "MANUAL LIST, check it against local dealer websites before relying on it. Gulf-market (GCC/Oman) vehicles that are not sold in the US, so they are missing from the NHTSA complaints data. Merged into ml/artifacts/vehicle_catalogue.json by ml/build_vehicle_catalogue.py; edit this file and rerun the script to change it. 'models' adds Gulf models to makes that are already in the catalogue. 'gulf_only_makes' adds whole makes that have no NHTSA data at all; they are flagged \"gulf_only\": true in the catalogue.",
+  "models": {
+    "Toyota": ["Avanza", "Coaster", "Fortuner", "Hiace", "Hilux", "Innova", "Land Cruiser 70", "Land Cruiser Prado", "Rush"],
+    "Nissan": ["Micra", "Navara", "Patrol", "Patrol Safari", "Sunny", "Tiida", "Urvan", "X-Trail"],
+    "Mitsubishi": ["ASX", "Attrage", "L200", "Montero Sport", "Pajero", "Xpander"],
+    "Hyundai": ["Creta", "Grand i10", "H-1", "Staria"],
+    "Kia": ["Cerato", "Mohave", "Pegas", "Picanto", "Sonet"],
+    "Honda": ["City", "Jazz"],
+    "Suzuki": ["Baleno", "Celerio", "Ciaz", "Dzire", "Ertiga", "Jimny", "Swift", "Vitara"],
+    "Isuzu": ["D-Max", "MU-X"],
+    "Ford": ["Everest", "Territory"],
+    "Mazda": ["BT-50"],
+    "Chevrolet": ["Groove"],
+    "Mercedes-Benz": ["G-Class"]
+  },
+  "gulf_only_makes": {
+    "MG": ["MG3", "MG5", "ZS", "HS", "RX5", "GT"],
+    "Geely": ["Coolray", "Emgrand", "Tugella", "Monjaro", "Okavango"],
+    "Changan": ["Alsvin", "Eado", "CS35 Plus", "CS75 Plus", "UNI-K"],
+    "Haval": ["H6", "Jolion", "H9", "Dargo"],
+    "Chery": ["Arrizo 6", "Tiggo 4 Pro", "Tiggo 7 Pro", "Tiggo 8 Pro"],
+    "Jetour": ["X70", "X90", "Dashing"],
+    "Renault": ["Duster", "Koleos", "Symbol"],
+    "Peugeot": ["2008", "3008", "5008", "Landtrek"]
+  }
+}

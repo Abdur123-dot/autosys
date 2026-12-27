@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, pager %}
+{% block title %}{{ t("Diagnosis history") }}{% endblock %}
+{% block content %}
+{{ page_header("Diagnosis history", "clock-history", "All diagnoses, newest first.") }}
+
+{% set filtered = filters.q or filters.make or filters.fault or filters.status %}
+<form method="get" class="row g-2 mb-1 align-items-end" role="search">
+  <div class="col-sm-6 col-lg-3">
+    <label for="q" class="form-label small text-muted mb-1">{{ t("Search make or model") }}</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span>
+      <input type="search" class="form-control" id="q" name="q" value="{{ filters.q }}" placeholder="{{ t('e.g. Corolla') }}">
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <label for="make" class="form-label small text-muted mb-1">{{ t("Make") }}</label>
+    <select class="form-select" id="make" name="make">
+      <option value="">{{ t("All makes") }}</option>
+      {% for m in makes %}<option value="{{ m }}" {{ 'selected' if m|lower == filters.make|lower }}>{{ m }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-lg-2">
+    <label for="fault" class="form-label small text-muted mb-1">{{ t("Fault") }}</label>
+    <select class="form-select" id="fault" name="fault">
+      <option value="">{{ t("All faults") }}</option>
+      {% for f in faults %}<option value="{{ f.id }}" {{ 'selected' if f.id == filters.fault }}>{{ t(f.name) }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-6 col-lg-2">
+    <label for="status" class="form-label small text-muted mb-1">{{ t("Status") }}</label>
+    <select class="form-select" id="status" name="status">
+      <option value="">{{ t("Confirmed or not") }}</option>
+      {% for value, label in statuses.items() %}<option value="{{ value }}" {{ 'selected' if value == filters.status }}>{{ t(label) }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">{{ t("Filter") }}</button>
+    {% if filtered %}<a href="{{ url_for('diagnosis.history') }}" class="btn btn-outline-secondary">{{ t("Clear") }}</a>{% endif %}
+  </div>
+  <div class="col-auto ms-lg-auto">
+    {# Same search and filters as the table, every page of results. #}
+    <a href="{{ url_for('diagnosis.export_history', **filters) }}" class="btn btn-outline-secondary">
+      <i class="ph ph-download-simple me-1"></i>{{ t("Export CSV") }}</a>
+  </div>
+</form>
+<p class="small text-muted mb-3">{{ t("The fault filter uses the confirmed fault where there is one, otherwise the prediction.") }}</p>
+
+<div class="card border-0 shadow-sm">
+  {% if pagination.items %}
+  <div class="table-responsive">
+    <table class="table table-stack table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">{{ t("Date") }}</th>
+          <th scope="col">{{ t("Vehicle") }}</th>
+          <th scope="col">{{ t("Predicted fault") }}</th>
+          <th scope="col">{{ t("Confidence") }}</th>
+          <th scope="col">{{ t("Confirmed fault") }}</th>
+          <th scope="col">{{ t("Parts used") }}</th>
+          <th scope="col">{{ t("Technician") }}</th>
+          <th scope="col"><span class="visually-hidden">{{ t("Actions") }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in pagination.items %}
+        {# Highlight rows where the technician found a different fault. #}
+        {% set changed = d.confirmed_fault and d.confirmed_fault_id != d.predicted_fault_id %}
+        <tr class="{{ 'table-warning' if changed }}">
+          <td data-label="{{ t('Number') }}">{{ d.id }}</td>
+          <td class="text-nowrap" data-label="{{ t('Date') }}">{{ d.created_at|day("%d %b %Y %H:%M") }}</td>
+          <td class="stack-title">{{ d.make }} {{ d.model }}{% if d.year %} <span class="text-muted">({{ d.year }})</span>{% endif %}</td>
+          <td data-label="{{ t('Predicted fault') }}">{{ t(d.predicted_fault.name) if d.predicted_fault else "—" }}</td>
+          <td data-label="{{ t('Confidence') }}">{{ "%d%%"|format((d.confidence * 100)|round) if d.confidence is not none else "—" }}</td>
+          <td data-label="{{ t('Confirmed fault') }}">
+            {% if d.confirmed_fault %}
+              {{ t(d.confirmed_fault.name) }}
+              {% if changed %}<span class="badge text-bg-warning">{{ t("Differs") }}</span>
+              {% else %}<span class="badge text-bg-success">{{ t("Matches") }}</span>{% endif %}
+            {% else %}<span class="badge text-bg-light border">{{ t("Not confirmed") }}</span>{% endif %}
+          </td>
+          <td class="small" data-label="{{ t('Parts used') }}">
+            {% for part, qty in parts_used(d) %}<bdi class="text-nowrap">{{ part.part_number }} × {{ qty }}</bdi>{{ "," if not loop.last }}
+            {% else %}<span class="text-muted">—</span>{% endfor %}
+          </td>
+          <td data-label="{{ t('Technician') }}">{{ d.user.name }}</td>
+          <td class="text-end stack-actions">
+            <a href="{{ url_for('diagnosis.detail', diagnosis_id=d.id) }}" class="btn btn-sm btn-outline-primary">{{ t("View") }}</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body text-center text-muted py-5">
+    <i class="ph ph-tray display-6 d-block mb-2"></i>
+    {% if filtered %}{{ t("No diagnoses match these filters.") }}{% else %}{{ t("No diagnoses yet.") }}{% endif %}
+    <div class="mt-3"><a href="{{ url_for('diagnosis.new') }}" class="btn btn-primary btn-sm">{{ t("Start a diagnosis") }}</a></div>
+  </div>
+  {% endif %}
+</div>
+
+{{ pager(pagination, "diagnosis.history", filters, "History pages") }}
+{% endblock %}

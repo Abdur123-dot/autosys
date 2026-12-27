@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}ML models{% endblock %}
+
+{# Number formatting: a 0-1 score as a percentage, other numbers to 3 places. #}
+{% macro pct(value) %}{{ "%.1f%%"|format(value * 100) if value is not none else "—" }}{% endmacro %}
+{% macro num(value, places=3) %}{{ ("%." ~ places ~ "f")|format(value) if value is not none else "—" }}{% endmacro %}
+
+{% macro stat(label, value, note=None) %}
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-3 h-100">
+      <div class="small text-muted">{{ label }}</div>
+      <div class="fs-4 fw-semibold">{{ value }}</div>
+      {% if note %}<div class="small text-muted">{{ note }}</div>{% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro plot(title, path) %}
+  <figure class="mb-0">
+    <a href="{{ url_for('admin.report_file', filename=path) }}" target="_blank" rel="noopener">
+      <img src="{{ url_for('admin.report_file', filename=path) }}" alt="{{ title }}"
+           class="img-fluid border rounded"></a>
+    <figcaption class="small text-muted mt-1">{{ title }}</figcaption>
+  </figure>
+{% endmacro %}
+
+{% macro missing(script) %}
+  <div class="text-center text-muted py-4 small">
+    <i class="ph ph-file-x fs-3 d-block mb-2" aria-hidden="true"></i>
+    No evaluation results yet. Run <code>{{ script }}</code> to create them.
+  </div>
+{% endmacro %}
+
+{% block content %}
+{{ page_header("ML models", "cpu", "Trained models, how they were evaluated, and which one the app uses. "
+               ~ "Models are trained offline by the scripts in ml/; this page only reads their results.") }}
+
+{# ---- Registry ---- #}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold"><i class="ph ph-list-checks me-2"></i>Model registry</div>
+  {% set rows = registry.diagnosis + registry.forecast %}
+  {% if rows %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th scope="col">Module</th><th scope="col">Model</th><th scope="col">Version</th>
+            <th scope="col">Trained (UTC)</th><th scope="col">Status</th><th scope="col">Metrics</th></tr>
+      </thead>
+      <tbody>
+        {% for entry, metrics in rows %}
+        <tr>
+          <td class="text-capitalize">{{ entry.module }}</td>
+          <td class="fw-semibold">{{ entry.name }}</td>
+          <td class="font-monospace">{{ entry.version }}</td>
+          <td class="text-nowrap">{{ entry.trained_at.strftime("%d %b %Y %H:%M") }}</td>
+          <td>{% if entry.is_active %}<span class="badge text-bg-success">Active</span>
+              {% else %}<span class="badge text-bg-light border">Inactive</span>{% endif %}</td>
+          <td>
+            {% for key, value in metrics.items() if value is number and value is not sameas true and value is not sameas false %}
+              <span class="text-nowrap me-2"><span class="text-muted">{{ key }}</span> {{ value }}</span>
+            {% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ missing("python ml/train_diagnosis.py") }}
+  {% endif %}
+</div>
+
+{# ---- Diagnosis ---- #}
+{% set d = reports.diagnosis %}
+<div class="card border-0 shadow-sm mb-4" id="diagnosis">
+  <div class="card-header bg-white fw-semibold"><i class="ph ph-clipboard-text me-2"></i>Fault diagnosis
+    {% if d %}<span class="fw-normal text-muted">· {{ d.best_model }}, version {{ d.version }}</span>{% endif %}</div>
+  <div class="card-body">
+  {% if d %}
+    {% set m = d.registry_metrics %}
+    <div class="row g-3 mb-3">
+      {{ stat("Test accuracy", pct(m.accuracy), "top prediction correct") }}
+      {{ stat("Top-3 accuracy", pct(m.top3_accuracy), "right fault among the 3 shown") }}
+      {{ stat("Macro F1", num(m.macro_f1), "all 8 faults weighted equally") }}
+      {{ stat("CV macro F1", num(m.cv_macro_f1), "5-fold, training set") }}
+    </div>
+    <p class="small text-muted">Selected by: {{ d.selected_by }}. Training rows {{ "{:,}".format(d.train_rows) }},
+      test rows {{ "{:,}".format(d.test_rows) }}, random_state {{ d.random_state }}.</p>
+
+    {# The learning loop: real confirmed diagnoses go into the next training run. #}
+    <div class="border rounded p-3 mb-4" id="workshop-learning">
+      <div class="d-flex justify-content-between align-items-baseline gap-3">
+        <h2 class="h6 mb-0">Learning from this workshop</h2>
+        <span class="font-monospace small">{{ workshop_ready }} of {{ workshop_needed }}</span>
+      </div>
+      <div class="progress my-2" role="progressbar" aria-label="Confirmed diagnoses collected for training"
+           aria-valuenow="{{ [workshop_ready, workshop_needed]|min }}" aria-valuemin="0" aria-valuemax="{{ workshop_needed }}">
+        <div class="progress-bar" style="width: {{ [100 * workshop_ready / workshop_needed, 100]|min }}%"></div>
+      </div>
+      <p class="small text-muted mb-0">
+        {% if workshop_ready < workshop_needed %}Confirmed diagnoses collected. At {{ workshop_needed }},
+        the next training run can learn from them. Demo diagnoses do not count.
+        {% else %}Enough confirmed diagnoses to train on. Run <code>flask export-confirmed</code>, then
+        <code>python ml/train_diagnosis.py</code>.{% endif %}
+        {% if d.workshop and d.workshop.used %}The model in use learned from
+        {{ d.workshop.train_rows }} of them.{% endif %}</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        {% for title, path in plots.diagnosis[:1] %}{{ plot(title, path) }}{% else %}
+          <p class="small text-muted">Confusion matrix image not found in reports/diagnosis_model/.</p>{% endfor %}
+      </div>
+      <div class="col-lg-6">
+        <h2 class="h6">Per-fault results (test set)</h2>
+        <div class="table-responsive">
+          <table class="table table-sm small mb-0">
+            <thead class="table-light"><tr><th scope="col">Fault</th><th scope="col" class="text-end">Precision</th>
+              <th scope="col" class="text-end">Recall</th><th scope="col" class="text-end">F1</th>
+              <th scope="col" class="text-end">Support</th></tr></thead>
+            <tbody>
+              {% for row in d.per_class %}
+              <tr><td>{{ row.Fault }}</td><td class="text-end">{{ num(row.precision) }}</td>
+                  <td class="text-end">{{ num(row.recall) }}</td><td class="text-end">{{ num(row["f1-score"]) }}</td>
+                  <td class="text-end">{{ row.support }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="h6 mt-4">Models compared</h2>
+    <div class="table-responsive">
+      <table class="table table-sm small mb-0">
+        <thead class="table-light"><tr><th scope="col">Model</th><th scope="col" class="text-end">CV macro F1</th>
+          <th scope="col" class="text-end">Accuracy</th><th scope="col" class="text-end">Macro F1</th>
+          <th scope="col" class="text-end">Top-3 accuracy</th></tr></thead>
+        <tbody>
+          {% for row in d.models %}
+          <tr class="{{ 'table-success fw-semibold' if row.Model == d.base_model }}">
+            <td>{{ row.Model }}{% if row.Model == d.base_model %} <span class="badge text-bg-success">In use</span>{% endif %}</td>
+            <td class="text-end">{{ num(row.cv_macro_f1) }}</td><td class="text-end">{{ pct(row.accuracy) }}</td>
+            <td class="text-end">{{ num(row.macro_f1) }}</td><td class="text-end">{{ pct(row.top3_accuracy) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% for title, path in plots.diagnosis[1:] %}<div class="mt-4" style="max-width: 40rem">{{ plot(title, path) }}</div>{% endfor %}
+  {% else %}
+    {{ missing("python ml/train_diagnosis.py") }}
+  {% endif %}
+  </div>
+</div>
+
+{# ---- Forecast ---- #}
+{% set f = reports.forecast %}
+<div class="card border-0 shadow-sm" id="forecast">
+  <div class="card-header bg-white fw-semibold"><i class="ph ph-chart-line-up me-2"></i>Demand forecasting
+    {% if f %}<span class="fw-normal text-muted">· {{ f.best_model }}, version {{ f.version }}</span>{% endif %}</div>
+  <div class="card-body">
+  {% if f %}
+    {% set m = f.registry_metrics %}
+    <div class="row g-3 mb-3">
+      {{ stat("Median MASE", num(m.mase_median), "below 1 beats a naive forecast") }}
+      {{ stat("Mean MAE", num(m.mae_mean, 2), "units per month") }}
+      {{ stat("95% interval coverage", pct(m.coverage_95), "target 95%") }}
+      {{ stat("Test set", m.parts ~ " parts", m.test_months ~ " months each") }}
+    </div>
+    <p class="small text-muted">Rolling-origin evaluation, {{ f.evaluation_period[0] }} to {{ f.evaluation_period[1] }},
+      1 month ahead. Selected by: {{ f.selected_by }}.</p>
+
+    <div class="table-responsive">
+      <table class="table table-sm small mb-0">
+        <thead class="table-light"><tr><th scope="col">Model</th><th scope="col" class="text-end">Median MASE</th>
+          <th scope="col" class="text-end">Mean MASE</th><th scope="col" class="text-end">Mean MAE</th>
+          <th scope="col" class="text-end">Mean RMSE</th><th scope="col" class="text-end">95% coverage</th>
+          <th scope="col" class="text-end">Parts won</th></tr></thead>
+        <tbody>
+          {% for row in f.summary %}
+          <tr class="{{ 'table-success fw-semibold' if row.Model == f.best_model }}">
+            <td>{{ row.Model }}{% if row.Model == f.best_model %} <span class="badge text-bg-success">In use</span>{% endif %}</td>
+            <td class="text-end">{{ num(row.MASE_median) }}</td><td class="text-end">{{ num(row.MASE_mean) }}</td>
+            <td class="text-end">{{ num(row.MAE_mean, 2) }}</td><td class="text-end">{{ num(row.RMSE_mean, 2) }}</td>
+            <td class="text-end">{{ pct(row.coverage_95) }}</td><td class="text-end">{{ row.parts_won }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if f.hybrid_fallback %}
+    <p class="small text-muted mt-2 mb-0"><i class="ph ph-info me-1"></i>Prophet + Croston fallback:
+      {{ f.hybrid_fallback.decision }}.</p>
+    {% endif %}
+
+    {% if plots.forecast %}
+    <h2 class="h6 mt-4">Forecast vs actual (example parts)</h2>
+    <div class="row g-3">
+      {% for title, path in plots.forecast %}<div class="col-md-6 col-xl-4">{{ plot(title, path) }}</div>{% endfor %}
+    </div>
+    {% endif %}
+  {% else %}
+    {{ missing("python ml/evaluate_forecast.py") }}
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

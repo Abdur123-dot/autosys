@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, render_field, pager %}
+{% block title %}Stock movements{% endblock %}
+
+{% set type_badges = {"sale": "text-bg-primary", "usage": "text-bg-info", "restock": "text-bg-success", "adjust": "text-bg-secondary"} %}
+
+{% block content %}
+{{ page_header("Stock movements", "arrow-left-right",
+               "Record sales, restocks and adjustments, import sales history and review the ledger.") }}
+
+<div class="row g-3 mb-4">
+  {# --- Record one movement ------------------------------------------- #}
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3"><i class="ph ph-pencil-simple-line me-2 text-primary"></i>Record a movement</h2>
+        <form method="post" action="{{ url_for('inventory.movements') }}" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.part_id.label(class="form-label") }}
+            {# Searchable: type a part number or name. Each option shows the current stock. #}
+            {{ form.part_id(class="form-select" + (" is-invalid" if form.part_id.errors else ""), **{"data-searchable": ""}) }}
+            {% for error in form.part_id.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="row">
+            <div class="col-sm-7 mb-3">
+              {{ form.type.label(class="form-label") }}
+              {{ form.type(class="form-select") }}
+            </div>
+            <div class="col-sm-5">{{ render_field(form.qty, type="number") }}</div>
+          </div>
+          <p class="form-text mt-n2">Sale and restock: enter a positive number.
+            Adjustment: positive adds stock, negative removes it (e.g. -2 for damaged items).</p>
+          {{ render_field(form.note, placeholder="Optional, e.g. supplier invoice number") }}
+          {{ form.submit(class="btn btn-primary") }}
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {# --- CSV import of historical sales --------------------------------- #}
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3"><i class="ph ph-file-csv me-2 text-primary"></i>Import sales history</h2>
+        <p class="small text-muted">
+          Upload past sales as a CSV with the columns <code>part_number,date,qty</code>
+          (date as YYYY-MM-DD). Rows are saved as sales for the demand forecast;
+          <strong>current stock is not changed</strong>. Maximum file size {{ max_csv_mb }} MB.
+        </p>
+        <form method="post" action="{{ url_for('inventory.import_sales') }}" enctype="multipart/form-data" novalidate>
+          {{ import_form.hidden_tag() }}
+          <div class="mb-3">
+            {{ import_form.file.label(class="form-label") }}
+            {{ import_form.file(class="form-control" + (" is-invalid" if import_form.file.errors else ""), accept=".csv") }}
+            {% for error in import_form.file.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            {{ import_form.submit(class="btn btn-primary") }}
+            <a href="{{ url_for('inventory.sample_csv') }}" class="btn btn-outline-secondary">
+              <i class="ph ph-download-simple me-1"></i>Sample template
+            </a>
+          </div>
+        </form>
+
+        {% if import_result %}
+        <div class="mt-3" id="import-result">
+          <p class="mb-2">
+            <span class="badge text-bg-success">{{ import_result.imported }} imported</span>
+            <span class="badge {{ 'text-bg-warning' if import_result.skipped else 'text-bg-light' }}">
+              {{ import_result.skipped|length }} skipped</span>
+          </p>
+          {% if import_result.skipped %}
+          <div class="table-responsive border rounded" style="max-height: 14rem;">
+            <table class="table table-sm mb-0">
+              <thead class="table-light sticky-top"><tr><th scope="col">Line</th><th scope="col">Reason skipped</th></tr></thead>
+              <tbody>
+                {% for line, reason in import_result.skipped %}
+                <tr><td>{{ line }}</td><td>{{ reason }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{# --- History ---------------------------------------------------------- #}
+<h2 class="h5 mb-3">Recent movements</h2>
+<form method="get" action="{{ url_for('inventory.movements') }}" class="row g-2 mb-3 align-items-end">
+  <div class="col-md-4">
+    <label for="filter_part" class="form-label small text-muted mb-1">Part</label>
+    <select class="form-select" id="filter_part" name="filter_part" data-searchable>
+      <option value="0">All parts</option>
+      {% for p in parts %}
+        <option value="{{ p.id }}" {{ 'selected' if filters.part_id == p.id }}>{{ p.part_number }} · {{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-4 col-md-2">
+    <label for="filter_type" class="form-label small text-muted mb-1">Type</label>
+    <select class="form-select" id="filter_type" name="filter_type">
+      <option value="">All types</option>
+      {% for t in movement_types %}
+        <option value="{{ t }}" {{ 'selected' if filters.type == t }} class="text-capitalize">{{ t|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-4 col-md-2">
+    <label for="date_from" class="form-label small text-muted mb-1">From</label>
+    <input type="date" class="form-control" id="date_from" name="date_from" value="{{ filters.date_from or '' }}">
+  </div>
+  <div class="col-sm-4 col-md-2">
+    <label for="date_to" class="form-label small text-muted mb-1">To</label>
+    <input type="date" class="form-control" id="date_to" name="date_to" value="{{ filters.date_to or '' }}">
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if filters.part_id or filters.type or filters.date_from or filters.date_to %}
+      <a href="{{ url_for('inventory.movements') }}" class="btn btn-outline-secondary">Clear</a>
+    {% endif %}
+  </div>
+  <div class="col-auto ms-auto">
+    {# Same filters as the history table, every page of results. #}
+    <a href="{{ url_for('inventory.export_movements', filter_part=filters.part_id or '',
+                        filter_type=filters.type, date_from=filters.date_from or '',
+                        date_to=filters.date_to or '') }}" class="btn btn-outline-secondary">
+      <i class="ph ph-download-simple me-1"></i>Export CSV</a>
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  {% if pagination.items %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Part</th>
+          <th scope="col">Type</th>
+          <th scope="col" class="text-end">Qty</th>
+          <th scope="col">Diagnosis</th>
+          <th scope="col">Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in pagination.items %}
+        <tr>
+          <td class="text-nowrap">{{ m.date.strftime("%d %b %Y %H:%M") }}</td>
+          <td><span class="font-monospace">{{ m.part.part_number }}</span> <span class="text-muted small">{{ m.part.name }}</span></td>
+          <td><span class="badge {{ type_badges[m.type] }} text-capitalize">{{ m.type }}</span></td>
+          <td class="text-end fw-semibold {{ 'text-success' if m.qty > 0 else 'text-danger' }}">{{ "%+d"|format(m.qty) }}</td>
+          <td>{% if m.diagnosis_id %}<a href="{{ url_for('diagnosis.detail', diagnosis_id=m.diagnosis_id) }}">#{{ m.diagnosis_id }}</a>{% else %}—{% endif %}</td>
+          <td class="small">{{ m.note or "" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer bg-white text-muted small">{{ pagination.total }} movement(s)</div>
+  {% else %}
+  <div class="card-body text-center text-muted py-5">
+    <i class="ph ph-tray display-6 d-block mb-2"></i>No movements match these filters.
+  </div>
+  {% endif %}
+</div>
+
+{{ pager(pagination, "inventory.movements",
+         {"filter_part": filters.part_id or "", "filter_type": filters.type,
+          "date_from": filters.date_from or "", "date_to": filters.date_to or ""},
+         "Movement pages") }}
+{% endblock %}

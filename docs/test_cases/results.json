@@ -1,0 +1,921 @@
+{
+ "date": "2026-12-26",
+ "cases": [
+  {
+   "number": "TC01",
+   "title": "Sign in and sign out",
+   "description": "Check that only a registered user with the right password can sign in, and that signing out ends the session.",
+   "requirements": [
+    "FR7",
+    "NFR5"
+   ],
+   "before": "The manager account exists. No one is signed in.",
+   "steps": [
+    {
+     "description": "Open the dashboard without signing in.",
+     "expected": "The sign in page opens with the message \"Please sign in to continue.\"",
+     "actual": "Sign in page opened. Message: Please sign in to continue.",
+     "passed": true
+    },
+    {
+     "description": "Press Sign in with both boxes empty.",
+     "expected": "Sign in is refused and the user stays on the sign in page.",
+     "actual": "Stayed on the sign in page. This field is required. This field is required.",
+     "passed": true
+    },
+    {
+     "description": "Enter the manager's email with a wrong password.",
+     "expected": "Message: \"Incorrect email or password.\"",
+     "actual": "Message: Incorrect email or password.",
+     "passed": true
+    },
+    {
+     "description": "Enter the manager's email with the right password.",
+     "expected": "The dashboard opens with a welcome message.",
+     "actual": "Dashboard opened. Message: Welcome back, Workshop Manager.",
+     "passed": true
+    },
+    {
+     "description": "Press Sign out.",
+     "expected": "The sign in page opens with the message \"You have been signed out.\"",
+     "actual": "Sign in page opened. Message: You have been signed out.",
+     "passed": true
+    },
+    {
+     "description": "Open the dashboard again.",
+     "expected": "The sign in page opens, because the session has ended.",
+     "actual": "Sign in page opened.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC02",
+   "title": "Access by role and protection of forms",
+   "description": "Check that technicians cannot open manager pages, and that forged requests and unsafe links are refused.",
+   "requirements": [
+    "FR7",
+    "NFR5"
+   ],
+   "before": "The technician and manager accounts exist.",
+   "steps": [
+    {
+     "description": "Open the Forecast page as a technician, then as a manager.",
+     "expected": "The technician sees \"Access denied\" (403). The manager sees the page (200).",
+     "actual": "Technician: 403, Access denied. Manager: 200.",
+     "passed": true
+    },
+    {
+     "description": "Open the Stock movements page as a technician, then as a manager.",
+     "expected": "The technician sees \"Access denied\" (403). The manager sees the page (200).",
+     "actual": "Technician: 403, Access denied. Manager: 200.",
+     "passed": true
+    },
+    {
+     "description": "Open the Audit log page as a technician, then as a manager.",
+     "expected": "The technician sees \"Access denied\" (403). The manager sees the page (200).",
+     "actual": "Technician: 403, Access denied. Manager: 200.",
+     "passed": true
+    },
+    {
+     "description": "Open the Add technician page as a technician, then as a manager.",
+     "expected": "The technician sees \"Access denied\" (403). The manager sees the page (200).",
+     "actual": "Technician: 403, Access denied. Manager: 200.",
+     "passed": true
+    },
+    {
+     "description": "Send a stock movement without the form's security token.",
+     "expected": "The request is refused (400) and stock does not change.",
+     "actual": "Answer 400. Stock of BRK-2003 was 9 and is 9.",
+     "passed": true
+    },
+    {
+     "description": "Sign in through a link that tries to send the user to another website.",
+     "expected": "The link is ignored and the dashboard opens.",
+     "actual": "Sent to /dashboard.",
+     "passed": true
+    },
+    {
+     "description": "Look at the passwords in the users table.",
+     "expected": "Every password is stored as a hash, never as plain text.",
+     "actual": "2 of 2 are hashes (scrypt:32768:8:1).",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC03",
+   "title": "Create a technician account",
+   "description": "Check that a manager can create a technician account and that wrong details are refused.",
+   "requirements": [
+    "FR7",
+    "NFR2"
+   ],
+   "before": "A manager is signed in.",
+   "steps": [
+    {
+     "description": "Enter the password \"short1\".",
+     "expected": "Message: \"Password must be at least 8 characters and contain a letter and a number.\" No account is created.",
+     "actual": "Message: Password must be at least 8 characters and contain a letter and a number.",
+     "passed": true
+    },
+    {
+     "description": "Enter two different passwords.",
+     "expected": "Message: \"Passwords do not match.\" No account is created.",
+     "actual": "Message: Passwords do not match.",
+     "passed": true
+    },
+    {
+     "description": "Enter the email of an existing user.",
+     "expected": "Message: \"An account with this email already exists.\" No account is created.",
+     "actual": "Message: An account with this email already exists.",
+     "passed": true
+    },
+    {
+     "description": "Enter correct details and press Create technician account.",
+     "expected": "A message confirms the new account.",
+     "actual": "Message: Technician account created for Test Technician (test.technician@autosys.local).",
+     "passed": true
+    },
+    {
+     "description": "Sign in with the new account.",
+     "expected": "The technician dashboard opens.",
+     "actual": "Dashboard opened. Message: Welcome back, Test Technician. Role: technician.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC04",
+   "title": "Enter a vehicle and its symptoms",
+   "description": "Check that the new diagnosis form lists the symptoms in groups and refuses missing or wrong details.",
+   "requirements": [
+    "FR1",
+    "NFR2",
+    "NFR4"
+   ],
+   "before": "A technician is signed in.",
+   "steps": [
+    {
+     "description": "Open New diagnosis.",
+     "expected": "27 symptoms are listed in their 6 groups.",
+     "actual": "27 symptoms in 6 groups: Handling, Leaks, Noise, Performance, Smell & Smoke, Warning lights.",
+     "passed": true
+    },
+    {
+     "description": "Fill in the vehicle, tick no symptom and press Run diagnosis.",
+     "expected": "Message: \"Select at least one symptom.\" Nothing is saved.",
+     "actual": "Message: Select at least one symptom. Nothing saved.",
+     "passed": true
+    },
+    {
+     "description": "Leave the year empty.",
+     "expected": "Message: \"Choose the model year.\" Nothing is saved.",
+     "actual": "Message: Choose the model year. Nothing saved.",
+     "passed": true
+    },
+    {
+     "description": "Enter a mileage of -5.",
+     "expected": "Message: \"Mileage cannot be negative.\" Nothing is saved.",
+     "actual": "Message: Mileage cannot be negative. Nothing saved.",
+     "passed": true
+    },
+    {
+     "description": "Send the make Toyota with the model Patrol, which is a Nissan.",
+     "expected": "A message says the model does not belong to the make. Nothing is saved.",
+     "actual": "Message: Patrol is not a Toyota model. Choose it from the list, or choose Other… and type it. Nothing saved.",
+     "passed": true
+    },
+    {
+     "description": "Choose Other for the make and model, type Zeekr X9, tick a symptom and press Run diagnosis.",
+     "expected": "The vehicle is accepted and the result page shows Zeekr X9.",
+     "actual": "Result page opened for Zeekr X9.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC05",
+   "title": "Predict the fault",
+   "description": "Check that the trained model ranks the likely faults, explains the result and gives the same answer every time.",
+   "requirements": [
+    "FR2",
+    "NFR3"
+   ],
+   "before": "A technician is signed in. The diagnosis model is loaded.",
+   "steps": [
+    {
+     "description": "Run a diagnosis with: Squealing noise, Grinding noise when braking, Soft brake pedal.",
+     "expected": "Three faults are shown with percentages, and Brakes is first.",
+     "actual": "Shown: Brakes 100%, Transmission <1%, Steering & Suspension <1%.",
+     "passed": true
+    },
+    {
+     "description": "Run a diagnosis with: Gears slipping, Red fluid leak.",
+     "expected": "Three faults are shown with percentages, and Transmission is first.",
+     "actual": "Shown: Transmission 96%, Steering & Suspension 3%, Cooling <1%.",
+     "passed": true
+    },
+    {
+     "description": "Run a diagnosis with: Battery light on, Dim lights.",
+     "expected": "Three faults are shown with percentages, and Electrical is first.",
+     "actual": "Shown: Electrical 98%, Steering & Suspension 1%, Cooling <1%.",
+     "passed": true
+    },
+    {
+     "description": "Run a diagnosis with: Engine overheating, Temperature light on, Coolant leak.",
+     "expected": "Three faults are shown with percentages, and Cooling is first.",
+     "actual": "Shown: Cooling 88%, Engine 12%, Transmission <1%.",
+     "passed": true
+    },
+    {
+     "description": "Read the first result page.",
+     "expected": "It shows the symptoms that weighed most and the notice \"Decision support only. The technician confirms the final fault.\"",
+     "actual": "Weighed most: Soft or spongy brake pedal Grinding noise when braking Squealing noise when braking. The notice is shown.",
+     "passed": true
+    },
+    {
+     "description": "Run a diagnosis with only: Check engine light on.",
+     "expected": "If the first fault is below 40%, a \"Low confidence\" message asks for more symptoms.",
+     "actual": "First fault: Fuel System 28%. Low confidence message shown.",
+     "passed": true
+    },
+    {
+     "description": "Run the same diagnosis (Rough idle, Loss of power) 5 times.",
+     "expected": "All 5 results are exactly the same.",
+     "actual": "All 5 results were the same.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC06",
+   "title": "Find symptoms from notes and scan codes",
+   "description": "Check that typed notes and OBD-II codes suggest symptoms, that codes are shown as separate evidence, and that notes are not kept.",
+   "requirements": [
+    "FR12",
+    "NFR9"
+   ],
+   "before": "A technician is signed in.",
+   "steps": [
+    {
+     "description": "Type the note \"Squealing when braking and the brake pedal is soft\" and press Find symptoms.",
+     "expected": "The squealing noise and soft brake pedal symptoms are ticked.",
+     "actual": "Ticked: Soft or spongy brake pedal, Squealing noise when braking.",
+     "passed": true
+    },
+    {
+     "description": "Type the scan code P0300 and press Find symptoms.",
+     "expected": "The code is explained and the misfire symptom is ticked.",
+     "actual": "P0300: Random or multiple cylinder misfire. Ticked: Rough idle or engine misfire.",
+     "passed": true
+    },
+    {
+     "description": "Type HELLO as a scan code.",
+     "expected": "It is reported as not being a scan code.",
+     "actual": "Not a scan code: HELLO.",
+     "passed": true
+    },
+    {
+     "description": "Check the database after pressing Find symptoms.",
+     "expected": "Nothing is saved until a diagnosis is run.",
+     "actual": "94 diagnoses before, 94 after.",
+     "passed": true
+    },
+    {
+     "description": "Run a diagnosis with the rough idle symptom and code P0300, then again without the code.",
+     "expected": "The code is shown in its own card, and the prediction is the same with and without it.",
+     "actual": "Card: P0300 Random or multiple cylinder misfire Points to Engine Agrees with top match. With code: Engine 47%, Fuel System 21%, Electrical 10%. Without: Engine 47%, Fuel System 21%, Electrical 10%.",
+     "passed": true
+    },
+    {
+     "description": "Search the whole database for the name typed in the notes.",
+     "expected": "The name is not found, because notes are never stored.",
+     "actual": "The name was not found in the database or on the result page.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC07",
+   "title": "Recommend parts for the fault",
+   "description": "Check that the result lists the parts each likely fault usually needs, with their current stock.",
+   "requirements": [
+    "FR3"
+   ],
+   "before": "A technician is signed in.",
+   "steps": [
+    {
+     "description": "Run a diagnosis that gives Brakes and read Recommended parts.",
+     "expected": "The parts linked to Brakes are listed with their typical quantity and current stock.",
+     "actual": "Listed (stock): BRK-2001 (2), BRK-2002 (1), BRK-2003 (9), BRK-2004 (2), BRK-2006 (6).",
+     "passed": true
+    },
+    {
+     "description": "Choose the second fault in Recommended parts.",
+     "expected": "The list changes to the parts of that fault.",
+     "actual": "Transmission: TRN-4001 (2), TRN-4002 (7), TRN-4003 (3), TRN-4004 (4).",
+     "passed": true
+    },
+    {
+     "description": "Look at Headlight Bulb H4, which has no stock, under the fault Electrical.",
+     "expected": "The part is marked Out.",
+     "actual": "In stock: 0. Status: Out.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC08",
+   "title": "Confirm the fault and use parts",
+   "description": "Check that confirming a diagnosis saves the actual fault, takes the parts out of stock once, and changes nothing when it fails.",
+   "requirements": [
+    "FR11",
+    "NFR10"
+   ],
+   "before": "A technician is signed in. Front Brake Disc (BRK-2003) has stock.",
+   "steps": [
+    {
+     "description": "Tick BRK-2003 with quantity 1 and BRK-2002 with quantity 6, more than its stock of 1. Press Confirm.",
+     "expected": "A \"Not enough stock\" message is shown. Nothing is saved for either part and the diagnosis stays unconfirmed.",
+     "actual": "Message: Nothing was saved. Not enough stock: BRK-2002 (Rear Brake Pad Set) has 1 in stock, so 6 cannot be taken out. Stock is still 9 and 1.",
+     "passed": true
+    },
+    {
+     "description": "Tick BRK-2003 with quantity 0 and press Confirm.",
+     "expected": "A message says the quantity must be between 1 and 100. Nothing is saved.",
+     "actual": "Message: Nothing was saved. Each quantity used must be between 1 and 100.",
+     "passed": true
+    },
+    {
+     "description": "Tick BRK-2003 with quantity 2 and press Confirm.",
+     "expected": "The fault is confirmed and stock goes down by 2.",
+     "actual": "Message: Fault confirmed and 1 part(s) taken out of stock. Stock went from 9 to 7. Badge: Matches prediction.",
+     "passed": true
+    },
+    {
+     "description": "Check the stock movements of this diagnosis.",
+     "expected": "There is one usage movement of -2, linked to the diagnosis.",
+     "actual": "Movements found: usage -2.",
+     "passed": true
+    },
+    {
+     "description": "Confirm the same diagnosis again from an old browser tab.",
+     "expected": "A message says it has already been confirmed. Stock does not change again.",
+     "actual": "Message: Nothing was saved. This diagnosis has already been confirmed. Stock is still 7.",
+     "passed": true
+    },
+    {
+     "description": "On a new Brakes diagnosis, choose Steering & Suspension as the actual fault, tick no parts and press Confirm.",
+     "expected": "The fault is saved, no stock changes, and the page says it differs from the prediction.",
+     "actual": "Message: Fault confirmed. Badge: Differs from prediction. No parts were used.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC09",
+   "title": "Search the diagnosis history",
+   "description": "Check that past diagnoses can be searched, filtered and downloaded.",
+   "requirements": [
+    "FR10",
+    "FR14"
+   ],
+   "before": "A technician is signed in. The history holds diagnoses of several makes.",
+   "steps": [
+    {
+     "description": "Open History.",
+     "expected": "Diagnoses are listed with the newest first.",
+     "actual": "20 on the first page, from #99 down to #80.",
+     "passed": true
+    },
+    {
+     "description": "Search for the vehicle model \"hilux\".",
+     "expected": "Only Hilux vehicles are listed.",
+     "actual": "6 diagnoses listed, all Hilux. The database holds 6.",
+     "passed": true
+    },
+    {
+     "description": "Filter by the make Nissan and Not confirmed.",
+     "expected": "Only unconfirmed Nissan vehicles are listed.",
+     "actual": "3 listed. The database holds 3.",
+     "passed": true
+    },
+    {
+     "description": "Filter by the fault Brakes.",
+     "expected": "Only diagnoses whose confirmed fault, or prediction if not confirmed, is Brakes are listed.",
+     "actual": "22 listed. The database holds 22.",
+     "passed": true
+    },
+    {
+     "description": "Press Export CSV while searching for \"hilux\".",
+     "expected": "A CSV file downloads with the same Hilux diagnoses.",
+     "actual": "CSV file received with 6 diagnoses.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC10",
+   "title": "View and search the parts list",
+   "description": "Check that every user can see stock levels and find parts.",
+   "requirements": [
+    "FR4",
+    "FR10",
+    "FR14"
+   ],
+   "before": "A technician is signed in. The catalogue has 41 parts.",
+   "steps": [
+    {
+     "description": "Open Parts as a technician.",
+     "expected": "All 41 parts are available, with stock, price, reorder point and status. There are no Add or Edit buttons.",
+     "actual": "41 parts, 20 per page. No Add or Edit buttons.",
+     "passed": true
+    },
+    {
+     "description": "Search for the part number \"brk-2003\".",
+     "expected": "Only Front Brake Disc (Rotor) is listed.",
+     "actual": "Listed: Front Brake Disc (Rotor).",
+     "passed": true
+    },
+    {
+     "description": "Search for the name \"filter\".",
+     "expected": "Every part with \"filter\" in its name is listed.",
+     "actual": "Listed: Oil Filter, Fuel Filter, Transmission Filter Kit.",
+     "passed": true
+    },
+    {
+     "description": "Filter by the status Out, then add the category Brakes.",
+     "expected": "Only parts with no stock are listed, then only those in Brakes.",
+     "actual": "Out: Headlight Bulb H4. Out in Brakes: none.",
+     "passed": true
+    },
+    {
+     "description": "Sort by Stock, lowest first.",
+     "expected": "Parts are listed by quantity from the lowest.",
+     "actual": "The first page runs from 0 to 3.",
+     "passed": true
+    },
+    {
+     "description": "Search for \"zzz\".",
+     "expected": "A message says no parts match.",
+     "actual": "No parts match these filters.",
+     "passed": true
+    },
+    {
+     "description": "Filter by Brakes and press Export CSV.",
+     "expected": "A CSV file downloads with the 6 Brakes parts.",
+     "actual": "CSV file received with 6 parts.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC11",
+   "title": "Add, edit and delete a part",
+   "description": "Check that a manager can keep the parts catalogue up to date and that a part with history is protected.",
+   "requirements": [
+    "FR13",
+    "NFR4",
+    "NFR10"
+   ],
+   "before": "A manager is signed in.",
+   "steps": [
+    {
+     "description": "Add a part with the existing number BRK-2001.",
+     "expected": "Message: \"This part number is already in use.\"",
+     "actual": "Message: This part number is already in use.",
+     "passed": true
+    },
+    {
+     "description": "Add a part with a price of -1.",
+     "expected": "Message: \"Price cannot be negative.\"",
+     "actual": "Message: Price cannot be negative.",
+     "passed": true
+    },
+    {
+     "description": "Add TST-9001 with a new category (Air Conditioning) and an opening stock of 6.",
+     "expected": "The part is added, and its opening stock is recorded as a movement of 6.",
+     "actual": "Message: Part TST-9001 added. Movement: adjust 6.",
+     "passed": true
+    },
+    {
+     "description": "Change the price of TST-9001 to 5.250.",
+     "expected": "The new price is saved. The edit page does not allow stock to be changed.",
+     "actual": "Message: Part TST-9001 saved. Price is 5.250. No stock box on the edit page.",
+     "passed": true
+    },
+    {
+     "description": "Delete TST-9001, which now has a stock movement.",
+     "expected": "The part is not deleted and a message explains why.",
+     "actual": "Message: TST-9001 cannot be deleted because it has 1 stock movement(s). Its history is needed for reports and forecasts.",
+     "passed": true
+    },
+    {
+     "description": "Add TST-9002 with no stock, then delete it.",
+     "expected": "The part is deleted.",
+     "actual": "Message: Part TST-9002 deleted.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC12",
+   "title": "Record stock movements",
+   "description": "Check that sales, restocks and adjustments change stock correctly and that stock cannot fall below zero.",
+   "requirements": [
+    "FR9",
+    "FR14",
+    "NFR10"
+   ],
+   "before": "A manager is signed in. Ignition Coil (ENG-1002) has stock.",
+   "steps": [
+    {
+     "description": "Record a sale of 2 for ENG-1002.",
+     "expected": "Stock goes down by 2.",
+     "actual": "Message: Recorded sale of 2 × ENG-1002. Stock is now 4. Stock went from 6 to 4.",
+     "passed": true
+    },
+    {
+     "description": "Record a restock of 5 for ENG-1002.",
+     "expected": "Stock goes up by 5.",
+     "actual": "Message: Recorded restock of 5 × ENG-1002. Stock is now 9. Stock went from 4 to 9.",
+     "passed": true
+    },
+    {
+     "description": "Record an adjustment of -1 for ENG-1002.",
+     "expected": "Stock goes down by 1.",
+     "actual": "Message: Recorded adjust of 1 × ENG-1002. Stock is now 8. Stock went from 9 to 8.",
+     "passed": true
+    },
+    {
+     "description": "Record a sale of 999, more than the stock.",
+     "expected": "A \"Not enough stock\" message is shown and stock does not change.",
+     "actual": "Message: Not enough stock: ENG-1002 (Ignition Coil) has 8 in stock, so 999 cannot be taken out.",
+     "passed": true
+    },
+    {
+     "description": "Record a sale of 0.",
+     "expected": "Message: \"Quantity must be greater than zero.\"",
+     "actual": "Message: Quantity must be greater than zero.",
+     "passed": true
+    },
+    {
+     "description": "Filter the movements by ENG-1002 and Restock, then press Export CSV.",
+     "expected": "A CSV file downloads with only those movements.",
+     "actual": "CSV file received with 1 movement(s). The database holds 1.",
+     "passed": true
+    },
+    {
+     "description": "Compare every part's stock with the sum of its movements.",
+     "expected": "They are equal for every part.",
+     "actual": "42 parts checked, 0 differences.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC13",
+   "title": "Import past sales from a CSV file",
+   "description": "Check that past sales can be loaded for the forecast without changing current stock, and that wrong rows are explained.",
+   "requirements": [
+    "FR9",
+    "NFR10"
+   ],
+   "before": "A manager is signed in.",
+   "steps": [
+    {
+     "description": "Import a file with 2 good rows and 3 wrong rows (unknown part, future date, quantity \"two\").",
+     "expected": "2 sales are imported and 3 rows are skipped.",
+     "actual": "Message: Imported 2 sale(s); skipped 3 row(s).",
+     "passed": true
+    },
+    {
+     "description": "Read the list of skipped rows.",
+     "expected": "Each skipped row has its reason.",
+     "actual": "Reasons shown: Unknown part number 'BRK-9999'; Date 2027-01-25 is in the future; Quantity 'two' is not a whole number.",
+     "passed": true
+    },
+    {
+     "description": "Compare stock before and after the import.",
+     "expected": "Stock is unchanged, because these are past sales.",
+     "actual": "Stock is the same for every part.",
+     "passed": true
+    },
+    {
+     "description": "Import the 2 good rows again.",
+     "expected": "Both rows are skipped as duplicates.",
+     "actual": "Message: Imported 0 sale(s); skipped 2 row(s).",
+     "passed": true
+    },
+    {
+     "description": "Import a file without the required columns.",
+     "expected": "The file is rejected and the missing columns are named.",
+     "actual": "Message: Import rejected: Missing column(s): part_number, date, qty. The first row must be: part_number,date,qty",
+     "passed": true
+    },
+    {
+     "description": "Choose a .txt file.",
+     "expected": "Message: \"Only .csv files can be imported.\"",
+     "actual": "Message: Only .csv files can be imported.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC14",
+   "title": "Warn about low stock",
+   "description": "Check that parts at or below their reorder point raise an alert, and that restocking clears it.",
+   "requirements": [
+    "FR6"
+   ],
+   "before": "A manager is signed in. Headlight Bulb H4 (ELE-3004) is out of stock.",
+   "steps": [
+    {
+     "description": "Open Low-stock alerts.",
+     "expected": "Every part at or below its reorder point is listed, furthest below first.",
+     "actual": "Listed: ELE-3004, BRK-2002. The database holds 2.",
+     "passed": true
+    },
+    {
+     "description": "Look at the row of ELE-3004.",
+     "expected": "It is marked Out and has a suggested order.",
+     "actual": "Stock 0, reorder point 1, suggested order 2, status Out.",
+     "passed": true
+    },
+    {
+     "description": "Look at the Inventory menu.",
+     "expected": "A number shows how many parts are low.",
+     "actual": "The menu shows 2.",
+     "passed": true
+    },
+    {
+     "description": "Restock ELE-3004 with the suggested 2 and open the alerts again.",
+     "expected": "ELE-3004 is no longer listed.",
+     "actual": "Listed: BRK-2002. Stock of ELE-3004 is 2.",
+     "passed": true
+    },
+    {
+     "description": "Sell all of BRK-2003 and open the alerts again.",
+     "expected": "BRK-2003 is now listed as Out.",
+     "actual": "BRK-2003 is listed: stock 0, status Out.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC15",
+   "title": "Forecast the demand for parts",
+   "description": "Check that the forecast page shows the next three months, that a refresh recalculates them, and that parts without enough history are explained.",
+   "requirements": [
+    "FR5",
+    "FR6"
+   ],
+   "before": "A manager is signed in. 24 months of demo sales are loaded.",
+   "steps": [
+    {
+     "description": "Open Forecast and choose Front Brake Disc (BRK-2003).",
+     "expected": "Three months are shown, each with a forecast and a 95% interval.",
+     "actual": "Dec 2026: 4.6 (0.8 – 9.7); Jan 2027: 3.2 (0.0 – 7.8); Feb 2027: 1.5 (0.0 – 6.8).",
+     "passed": true
+    },
+    {
+     "description": "Read the Reorder plan of the same part.",
+     "expected": "Safety stock, reorder point and suggested order are shown.",
+     "actual": "Safety stock 2.5, reorder point 4, suggested order 14.",
+     "passed": true
+    },
+    {
+     "description": "Press Refresh forecasts.",
+     "expected": "All parts with enough history are recalculated and a summary is shown.",
+     "actual": "Message: Forecasts refreshed with Prophet: 30 parts updated, 12 skipped (less than 12 months of data), in 5.2 s.",
+     "passed": true
+    },
+    {
+     "description": "Check the stored forecasts.",
+     "expected": "Each forecast part has exactly 3 months.",
+     "actual": "30 parts with 3 months each.",
+     "passed": true
+    },
+    {
+     "description": "Look at the same part, which was used in a repair and sold during these tests.",
+     "expected": "\"This month so far\" counts both the repair usage and the sales.",
+     "actual": "This month so far: 9 units. Usage and sales in the database: 9.",
+     "passed": true
+    },
+    {
+     "description": "Choose Clutch Kit (TRN-4003), which has no sales history.",
+     "expected": "A message explains that 12 months of data are needed.",
+     "actual": "A forecast needs at least 12 months, so this part keeps its set reorder point (2) for now.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC16",
+   "title": "Show the right dashboard",
+   "description": "Check that the manager sees the whole workshop and the technician sees their own work.",
+   "requirements": [
+    "FR8"
+   ],
+   "before": "Both accounts exist and diagnoses are recorded.",
+   "steps": [
+    {
+     "description": "Sign in as a manager and read the Low-stock parts card.",
+     "expected": "The number matches the database.",
+     "actual": "The card shows 3. The database holds 3.",
+     "passed": true
+    },
+    {
+     "description": "Read the Diagnoses this week card.",
+     "expected": "The number matches the database.",
+     "actual": "The card shows 16. The database holds 16.",
+     "passed": true
+    },
+    {
+     "description": "Look at the charts.",
+     "expected": "Four charts are shown: Diagnoses per week, Stock health, Fault distribution, Top 5 forecast parts.",
+     "actual": "4 charts found: Diagnoses per week, Stock health, Fault distribution, Top 5 forecast parts.",
+     "passed": true
+    },
+    {
+     "description": "Sign in as a technician and read Waiting for confirmation.",
+     "expected": "It counts only this technician's diagnoses.",
+     "actual": "The card shows 20. The database holds 20 for this technician.",
+     "passed": true
+    },
+    {
+     "description": "Look for manager figures on the technician dashboard.",
+     "expected": "The forecast and stock charts are not shown.",
+     "actual": "Not shown.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC17",
+   "title": "Read the audit log and model pages",
+   "description": "Check that key actions are logged and that managers can see how the models were evaluated.",
+   "requirements": [
+    "FR15",
+    "FR17"
+   ],
+   "before": "A manager is signed in. The earlier test cases have been run.",
+   "steps": [
+    {
+     "description": "Open Audit log.",
+     "expected": "The newest action is first: this sign in by the manager.",
+     "actual": "First row: Workshop Manager, login.",
+     "passed": true
+    },
+    {
+     "description": "Check which of today's actions were logged.",
+     "expected": "Sign in, sign out, diagnosis, confirmation, stock movement, sales import and forecast refresh are all logged.",
+     "actual": "Logged today: confirm, diagnosis, forecast_refresh, login, login_failed, logout, part_add, part_delete, part_edit, sales_import, stock_movement, user_create.",
+     "passed": true
+    },
+    {
+     "description": "Filter by the action confirm.",
+     "expected": "Only confirmations are listed.",
+     "actual": "25 rows on the page, all confirm.",
+     "passed": true
+    },
+    {
+     "description": "Open ML models.",
+     "expected": "The active diagnosis and forecast models are shown with their test results.",
+     "actual": "Diagnosis: accuracy 63.4%, top 3 85.5%, macro F1 0.577. Forecast: Prophet.",
+     "passed": true
+    },
+    {
+     "description": "Read Learning from this workshop.",
+     "expected": "It counts the diagnoses confirmed in these tests and leaves out the demo ones.",
+     "actual": "Shown: 2 of 100. The database holds 2 confirmed, plus 70 demo ones that are left out.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC18",
+   "title": "Load every page within 3 seconds",
+   "description": "Check that pages, diagnosis results and stored forecasts open within the limit in NFR1.",
+   "requirements": [
+    "NFR1"
+   ],
+   "before": "The app runs on one computer. Each page is opened 5 times and the slowest time is used.",
+   "steps": [
+    {
+     "description": "Open Dashboard.",
+     "expected": "The page answers in under 3 seconds.",
+     "actual": "Slowest of 5: 0.02 seconds.",
+     "passed": true
+    },
+    {
+     "description": "Open New diagnosis form.",
+     "expected": "The page answers in under 3 seconds.",
+     "actual": "Slowest of 5: 0.01 seconds.",
+     "passed": true
+    },
+    {
+     "description": "Open Diagnosis history.",
+     "expected": "The page answers in under 3 seconds.",
+     "actual": "Slowest of 5: 0.01 seconds.",
+     "passed": true
+    },
+    {
+     "description": "Open Parts.",
+     "expected": "The page answers in under 3 seconds.",
+     "actual": "Slowest of 5: 0.01 seconds.",
+     "passed": true
+    },
+    {
+     "description": "Open Stock movements.",
+     "expected": "The page answers in under 3 seconds.",
+     "actual": "Slowest of 5: 0.01 seconds.",
+     "passed": true
+    },
+    {
+     "description": "Open Forecast.",
+     "expected": "The page answers in under 3 seconds.",
+     "actual": "Slowest of 5: 0.01 seconds.",
+     "passed": true
+    },
+    {
+     "description": "Open ML models.",
+     "expected": "The page answers in under 3 seconds.",
+     "actual": "Slowest of 5: 0.01 seconds.",
+     "passed": true
+    },
+    {
+     "description": "Run a diagnosis.",
+     "expected": "The result page answers in under 3 seconds.",
+     "actual": "Slowest of 5: 0.01 seconds.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC19",
+   "title": "Back up and restore the database",
+   "description": "Check that lost or wrong data can be recovered from a backup while the app is running.",
+   "requirements": [
+    "NFR8"
+   ],
+   "before": "The app is running. A manager is signed in.",
+   "steps": [
+    {
+     "description": "Run the command flask backup-db.",
+     "expected": "A backup file is written with the date and time in its name.",
+     "actual": "Written: autosys_20261226_182455.db.",
+     "passed": true
+    },
+    {
+     "description": "Make a wrong adjustment of 50 to SUS-5002.",
+     "expected": "Stock goes up by 50.",
+     "actual": "Stock went from 4 to 54.",
+     "passed": true
+    },
+    {
+     "description": "Run flask restore-db with the backup file, then open the part in the running app.",
+     "expected": "The part shows its old stock again.",
+     "actual": "The Parts page shows a stock of 4.",
+     "passed": true
+    },
+    {
+     "description": "Look in the backup folder.",
+     "expected": "A safety copy from just before the restore was saved.",
+     "actual": "Found: pre_restore_20261226_182458.db.",
+     "passed": true
+    },
+    {
+     "description": "Try to restore a file that is not a database.",
+     "expected": "The file is refused and the data is kept.",
+     "actual": "Message: wrong.db is not a SQLite database file. Stock is still 4.",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "number": "TC20",
+   "title": "Check the structure of the code",
+   "description": "Check that the code is modular and that the automated tests of every module pass.",
+   "requirements": [
+    "NFR6"
+   ],
+   "before": "The project's libraries are installed.",
+   "steps": [
+    {
+     "description": "Search the page code (routes.py files) for code that writes to the database.",
+     "expected": "None is found, because saving is done only in the services folder.",
+     "actual": "7 route files checked. Found in: none.",
+     "passed": true
+    },
+    {
+     "description": "Run the automated test suite (pytest).",
+     "expected": "All automated tests pass.",
+     "actual": "299 passed, 0 failed, in 20 test files.",
+     "passed": true
+    }
+   ]
+  }
+ ]
+}

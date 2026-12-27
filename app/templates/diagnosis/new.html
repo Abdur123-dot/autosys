@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field, page_header %}
+{% block title %}{{ t("New diagnosis") }}{% endblock %}
+{% block content %}
+{{ page_header("New diagnosis", "clipboard2-pulse",
+               "Enter the vehicle details and tick every symptom you have observed.") }}
+
+{% if not diagnosis_model.available and not current_user.is_manager %}
+  <div class="alert alert-warning" role="alert">
+    <i class="ph ph-warning me-1"></i>
+    {{ t("Diagnosis is temporarily unavailable because the model is not loaded. Please tell your manager.") }}
+  </div>
+{% endif %}
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold"><i class="ph ph-car me-2"></i>{{ t("1. Vehicle") }}</div>
+    <div class="card-body">
+      <div class="row">
+        {# Make: catalogue makes A-Z, then "Other…". Searchable when Tom Select loads. #}
+        <div class="col-md-6 col-lg-3 mb-3">
+          {{ form.make.label(text=t(form.make.label.text), class="form-label") }}
+          {{ form.make(class="form-select" + (" is-invalid" if form.make.errors else ""), **{"data-searchable": ""}) }}
+          {% for error in form.make.errors %}<div class="invalid-feedback d-block">{{ t(error) }}</div>{% endfor %}
+          <div class="mt-2 other-box" id="make-other-box">
+            {{ form.make_other.label(text=t(form.make_other.label.text), class="form-label small text-muted mb-1") }}
+            {{ form.make_other(class="form-control" + (" is-invalid" if form.make_other.errors else ""),
+                               placeholder=t("Type the make"), autocomplete="off") }}
+            {% for error in form.make_other.errors %}<div class="invalid-feedback">{{ t(error) }}</div>{% endfor %}
+          </div>
+        </div>
+
+        {# Model: one group per make so it also works without JavaScript; the script
+           below narrows it to the chosen make and disables it until a make is chosen. #}
+        <div class="col-md-6 col-lg-3 mb-3">
+          <label class="form-label" for="model">{{ t("Model") }}</label>
+          <select class="form-select{{ ' is-invalid' if form.model.errors }}" id="model" name="model" data-searchable>
+            <option value="">{{ t("Choose a model…") }}</option>
+            {% for make, models in models_by_make.items() %}
+            <optgroup label="{{ make }}">
+              {% for m in models %}
+              <option value="{{ m }}" {{ 'selected' if make == form.make.data and m == form.model.data }}>{{ m }}</option>
+              {% endfor %}
+            </optgroup>
+            {% endfor %}
+            <option value="{{ other }}" {{ 'selected' if form.model.data == other }}>{{ other_label }}</option>
+          </select>
+          {% for error in form.model.errors %}<div class="invalid-feedback d-block">{{ t(error) }}</div>{% endfor %}
+          <div class="mt-2 other-box" id="model-other-box">
+            {{ form.model_other.label(text=t(form.model_other.label.text), class="form-label small text-muted mb-1") }}
+            {{ form.model_other(class="form-control", placeholder=t("Type the model"), autocomplete="off") }}
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          {{ render_field(form.year, input_class="form-select") }}
+        </div>
+        <div class="col-md-6 col-lg-3">{{ render_field(form.mileage, placeholder=t("e.g. 85000"), min=0, inputmode="numeric") }}</div>
+      </div>
+      <p class="form-text mb-0"><i class="ph ph-info me-1"></i>{{ t("Only vehicle details are stored, no customer information.") }}</p>
+    </div>
+  </div>
+
+  {# Optional shortcut: notes and scan codes tick the matching symptoms below. #}
+  <div class="card border-0 shadow-sm mb-4" id="shortcut">
+    <div class="card-header bg-white fw-semibold"><i class="ph ph-magic-wand me-2"></i>{{ t("2. Notes and scan codes") }}
+      <span class="fw-normal text-muted">{{ t("(optional)") }}</span></div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-lg-7">
+          {{ form.notes.label(text=t(form.notes.label.text), class="form-label") }}
+          {{ form.notes(class="form-control", rows=3, maxlength=1000, dir="ltr", placeholder="e.g. Grinding noise when braking and the brake pedal is soft") }}
+          <div class="form-text">{{ t("In English. Used to tick symptoms, then discarded. Notes are never saved.") }}</div>
+        </div>
+        <div class="col-lg-5">
+          {{ form.obd.label(text=t(form.obd.label.text), class="form-label") }}
+          {{ form.obd(dir="ltr", class="form-control font-monospace text-uppercase", maxlength=200, placeholder="P0301 P0420",
+                      autocomplete="off", autocapitalize="characters", spellcheck="false") }}
+          <div class="form-text">{{ t("Codes from your scan tool, separated by spaces.") }}</div>
+        </div>
+      </div>
+      <button type="submit" name="suggest" value="1" id="suggest-button" formnovalidate class="btn btn-outline-primary mt-3">
+        <i class="ph ph-magnifying-glass me-1"></i>{{ t("Find symptoms") }}</button>
+      <div id="suggest-result" class="mt-3" aria-live="polite">
+        {% if suggested %}
+          <p class="mb-2">{% if suggested.symptoms %}{{ t("{count} found and ticked below. Check them before you run the diagnosis.", count=suggested.symptoms|length) }}
+            {% else %}{{ t("No symptoms found. Tick them below.") }}{% endif %}</p>
+          {% for c in suggested.codes %}<p class="small mb-1"><span class="font-monospace fw-semibold">{{ c.code }}</span> <bdi>{{ c.description }}</bdi></p>{% endfor %}
+          {% if suggested.invalid %}<p class="small text-danger mb-0">{{ t("Not a scan code:") }} {{ suggested.invalid|join(", ") }}</p>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+      <span><i class="ph ph-list-checks me-2"></i>{{ t("3. Symptoms") }}</span>
+      <span class="badge bg-primary" id="selected-count" aria-live="polite">{{ t("{count} selected", count=selected|length) }}</span>
+    </div>
+    <div class="card-body">
+      {% if form.symptoms.errors %}
+        <div class="alert alert-danger py-2" role="alert">
+          {% for error in form.symptoms.errors %}{{ t(error) }}{% endfor %}
+        </div>
+      {% endif %}
+      <div class="row g-4">
+        {% for group, symptoms in groups.items() %}
+        <fieldset class="col-md-6 col-xl-4">
+          <legend class="h6 text-uppercase text-muted small fw-bold">{{ t(group) }}</legend>
+          {% for symptom in symptoms %}
+          <label class="symptom-option d-flex align-items-start gap-2 border rounded px-3 py-2 mb-2"
+                 for="sym-{{ symptom.code }}">
+            <input class="form-check-input mt-1 symptom-check" type="checkbox" name="symptoms"
+                   id="sym-{{ symptom.code }}" value="{{ symptom.code }}"
+                   {% if symptom.code in selected %}checked{% endif %}>
+            <span>{{ t(symptom.name) }}</span>
+          </label>
+          {% endfor %}
+        </fieldset>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {# On phones this bar stays at the bottom of the screen (app.css). #}
+  <div class="d-flex gap-2 submit-bar">
+    {{ form.submit(class="btn btn-primary btn-lg", value=t(form.submit.label.text)) }}
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary btn-lg">{{ t("Cancel") }}</a>
+  </div>
+</form>
+{% endblock %}
+
+{# The submit bar takes the tab bar's place on this page. #}
+{% block tabbar %}{% endblock %}
+
+{% block scripts %}
+{# Every make's models, for narrowing the model list to the chosen make. #}
+<script type="application/json" id="models-by-make">{{ models_by_make|tojson }}</script>
+<script>
+  (function () {
+    const OTHER = {{ other|tojson }}, OTHER_LABEL = {{ other_label|tojson }};
+    const modelsByMake = JSON.parse(document.getElementById("models-by-make").textContent);
+    const make = document.getElementById("make"), model = document.getElementById("model");
+    const makeBox = document.getElementById("make-other-box"), modelBox = document.getElementById("model-other-box");
+
+    function option(value, label, selected) {
+      const o = document.createElement("option");
+      o.value = value; o.textContent = label; o.selected = !!selected;
+      return o;
+    }
+
+    // Rebuild the model list for the chosen make: its models A-Z, then "Other…".
+    // No make yet: disabled. Make is "Other…": the model is typed too.
+    function fillModels() {
+      const chosen = make.value;
+      // The model to keep selected: "Other…" when the make is typed, else the
+      // current one (after a rejected submit this is what was sent).
+      const wanted = chosen === OTHER ? OTHER : model.value;
+      // Clear the searchable box FIRST: its clear() also empties the plain select.
+      if (model.tomselect) model.tomselect.clear(true);
+      model.replaceChildren(option("", {{ t("Choose a model…")|tojson }}));
+      (modelsByMake[chosen] || []).forEach((m) => model.append(option(m, m, m === wanted)));
+      model.append(option(OTHER, OTHER_LABEL, wanted === OTHER));
+      model.disabled = !chosen;
+      if (model.tomselect) {  // keep the searchable version in step with the plain select
+        const ts = model.tomselect;
+        ts.clearOptions();
+        ts.sync();
+        if (model.value) ts.setValue(model.value, true);
+        chosen ? ts.enable() : ts.disable();
+      }
+      showOtherBoxes();
+    }
+
+    // A text box appears only for the field where "Other…" is chosen.
+    function showOtherBoxes() {
+      makeBox.hidden = make.value !== OTHER;
+      modelBox.hidden = model.value !== OTHER;
+    }
+
+    make.addEventListener("change", fillModels);
+    model.addEventListener("change", showOtherBoxes);
+    fillModels();  // also restores the choices after a rejected submit
+  })();
+
+  // "Find symptoms": ask the server, tick the matches, say what each code means.
+  // Without JavaScript the button submits the form and the page does the same.
+  document.getElementById("suggest-button").addEventListener("click", async function (event) {
+    event.preventDefault();
+    const form = this.form, box = document.getElementById("suggest-result");
+    const line = (text, className) => {
+      const p = document.createElement("p");
+      p.textContent = text; p.className = className; box.append(p);
+      return p;
+    };
+    this.disabled = true;
+    try {
+      const response = await fetch({{ url_for("diagnosis.suggest")|tojson }}, { method: "POST", body: new FormData(form) });
+      if (!response.ok) throw new Error(response.status);
+      const found = await response.json();
+      box.replaceChildren();
+      let ticked = 0;
+      found.symptoms.forEach((code) => {
+        const input = document.getElementById("sym-" + code);
+        if (input && !input.checked) { input.checked = true; ticked += 1; }
+        if (input) input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      line(!found.symptoms.length ? {{ t("No symptoms found. Tick them below.")|tojson }}
+        : ticked ? {{ t("{count} found and ticked below. Check them before you run the diagnosis.")|tojson }}.replace("{count}", ticked)
+        : {{ t("These symptoms are already ticked.")|tojson }}, "mb-2");
+      found.codes.forEach((c) => {
+        const p = line("", "small mb-1"), code = document.createElement("span"), text = document.createElement("bdi");
+        text.textContent = c.description; p.append(" ", text);
+        code.textContent = c.code; code.className = "font-monospace fw-semibold"; p.prepend(code);
+      });
+      if (found.invalid.length) line({{ t("Not a scan code:")|tojson }} + " " + found.invalid.join(", "), "small text-danger mb-0");
+    } catch (error) {
+      box.replaceChildren();
+      line({{ t("Could not check the notes. Tick the symptoms below.")|tojson }}, "text-danger mb-0");
+    } finally {
+      this.disabled = false;
+    }
+  });
+
+  // Keep the "N selected" badge up to date as boxes are ticked.
+  document.addEventListener("change", function (event) {
+    if (!event.target.classList.contains("symptom-check")) return;
+    const count = document.querySelectorAll(".symptom-check:checked").length;
+    document.getElementById("selected-count").textContent = {{ t("{count} selected")|tojson }}.replace("{count}", count);
+  });
+</script>
+{% endblock %}

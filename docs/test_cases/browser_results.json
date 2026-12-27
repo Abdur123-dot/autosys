@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-26",
+ "cases": [
+  {
+   "number": "TC21", "title": "Use the app in Arabic",
+   "description": "Check that a technician can do a whole diagnosis in Arabic, laid out from right to left, and switch back to English.",
+   "requirements": ["FR16", "FR12"], "before": "The app is open in a desktop browser. No one is signed in.",
+   "steps": [
+    {"description": "Press the language button on the sign in page.", "expected": "The page changes to Arabic and is laid out from right to left.", "actual": "The page is in Arabic, right to left.", "passed": true},
+    {"description": "Sign in as a technician and open New diagnosis.", "expected": "The welcome message, menu, form labels and symptoms are in Arabic.", "actual": "All of them are in Arabic. Makes, models and the user's name stay as stored.", "passed": true},
+    {"description": "Type an English note about grinding brakes and a soft pedal, add the code C0035, and press the find symptoms button.", "expected": "The matching symptoms are ticked without leaving the page.", "actual": "3 symptoms ticked: grinding noise when braking, ABS light, soft brake pedal. The message is in Arabic.", "passed": true},
+    {"description": "Run the diagnosis and read the percentages.", "expected": "The result is in Arabic and every percentage reads correctly.", "actual": "First run: a chance below 1% was mirrored and looked like more than 1%. After the fix: 100%, <1% and <1% read correctly.", "passed": true, "retest": true},
+    {"description": "Tick BRK-2003 and confirm the fault.", "expected": "An Arabic message confirms the fault and the part used.", "actual": "The Arabic confirmation is shown, with BRK-2003 × 2 as the part used.", "passed": true},
+    {"description": "Open the dashboard, history, parts and alerts pages.", "expected": "Each page is in Arabic, right to left.", "actual": "All 4 pages are in Arabic, right to left.", "passed": true},
+    {"description": "Press the English button on the result page.", "expected": "The same page opens in English, left to right.", "actual": "Diagnosis #84 opened again in English, left to right.", "passed": true}
+   ]
+  },
+  {
+   "number": "TC22", "title": "Use the app on a phone screen",
+   "description": "Check that the technician pages fit a phone screen and stay easy to use.",
+   "requirements": ["NFR7", "NFR2"], "before": "A technician is signed in. The browser is set to a phone screen of 375 by 812.",
+   "steps": [
+    {"description": "Open the dashboard, new diagnosis, result, history, parts and alerts pages.", "expected": "No page is wider than the screen.", "actual": "All 6 pages fit. None scrolls sideways.", "passed": true},
+    {"description": "Look at the parts list.", "expected": "Each part is shown as a card with labelled values, not as a wide table.", "actual": "Each part is a card with its number, category, price, stock, reorder point and status.", "passed": true},
+    {"description": "Look at the bottom of New diagnosis.", "expected": "The Run diagnosis button stays in view.", "actual": "Run diagnosis and Cancel stay at the bottom of the screen.", "passed": true},
+    {"description": "On the parts page, press History in the bottom bar.", "expected": "History opens and is marked as the current page.", "actual": "History opened and is marked as the current page.", "passed": true}
+   ]
+  },
+  {
+   "number": "TC23", "title": "Use the pages in a desktop browser",
+   "description": "Check the parts of the pages that work inside the browser: searchable lists, charts, themes and loading time.",
+   "requirements": ["FR1", "FR5", "FR8", "NFR1", "NFR2", "NFR7"], "before": "The app is open in a desktop browser of 1280 by 900.",
+   "steps": [
+    {"description": "On New diagnosis, open Make and type \"toy\".", "expected": "The list shows Toyota and Other.", "actual": "Toyota and Other are listed.", "passed": true},
+    {"description": "Choose Other as the make.", "expected": "Text boxes for the make and model appear.", "actual": "Both text boxes appeared.", "passed": true},
+    {"description": "With Other chosen, type \"toy\" and press Enter.", "expected": "Toyota is chosen, and the model list shows Toyota models.", "actual": "First run: Other stayed chosen. After the fix: Toyota was chosen, the text boxes closed and Hilux could be picked the same way.", "passed": true, "retest": true},
+    {"description": "Sign in as a manager, open Forecast and look at the chart.", "expected": "Past demand, the forecast line, the 95% interval and this month so far are all visible.", "actual": "First run: the interval band covered the forecast line. After the fix: all four are visible in the light and dark themes.", "passed": true, "retest": true},
+    {"description": "Press the theme button, then open another page.", "expected": "The colours change and the choice is kept on the next page.", "actual": "The theme changed from dark to light and stayed light on the dashboard.", "passed": true},
+    {"description": "Look at the manager dashboard charts in the dark theme.", "expected": "The charts and their labels are readable.", "actual": "The bar charts, the stock ring and their labels are readable.", "passed": true},
+    {"description": "Measure the full loading time of the dashboard and forecast pages in the browser.", "expected": "Each page finishes loading in under 3 seconds.", "actual": "Dashboard 0.13 seconds. Forecast 0.18 seconds.", "passed": true}
+   ]
+  }
+ ],
+ "defects": [
+  {"case": "TC23, step 3", "problem": "After choosing Other in a searchable list, typing a make and pressing Enter kept Other instead of the best match.", "cause": "Other is part of every search result and stayed highlighted. The list also waited 0.3 seconds before searching.", "fix": "The best match is now highlighted as soon as the user types (forms.js)."},
+  {"case": "TC21, step 4", "problem": "In Arabic, a chance shown as <1% was mirrored and could be read as more than 1%.", "cause": "Browsers mirror the < sign in right to left text.", "fix": "Percentages are always written left to right (detail.html). An automated test checks it."},
+  {"case": "TC23, step 4", "problem": "The forecast line was hidden behind the 95% interval band.", "cause": "Chart.js paints the first series on top, and the band was first.", "fix": "The drawing order is now set for each series (forecast/index.html). An automated test checks it."}
+ ]
+}

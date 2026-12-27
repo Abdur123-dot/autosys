@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}Demand forecast{% endblock %}
+{% block content %}
+{{ page_header("Demand forecast", "graph-up-arrow",
+               "Monthly demand (sales + repair usage) and the next 3 months forecast, per part.") }}
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body d-flex flex-wrap align-items-end gap-3">
+    {# Part selector: GET form, parts with a forecast listed first. #}
+    <form method="get" action="{{ url_for('forecast.index') }}" class="flex-grow-1" style="max-width: 28rem">
+      <label for="part_id" class="form-label small text-muted mb-1">Part</label>
+      <select id="part_id" name="part_id" class="form-select" onchange="this.form.submit()" data-searchable>
+        {% if with_forecast %}
+        <optgroup label="With forecast ({{ with_forecast|length }})">
+          {% for p in with_forecast %}
+          <option value="{{ p.id }}" {{ 'selected' if part and p.id == part.id }}>{{ p.part_number }} · {{ p.name }}</option>
+          {% endfor %}
+        </optgroup>
+        {% endif %}
+        {% if without_forecast %}
+        <optgroup label="Not enough history ({{ without_forecast|length }})">
+          {% for p in without_forecast %}
+          <option value="{{ p.id }}" {{ 'selected' if part and p.id == part.id }}>{{ p.part_number }} · {{ p.name }}</option>
+          {% endfor %}
+        </optgroup>
+        {% endif %}
+      </select>
+      <noscript><button type="submit" class="btn btn-sm btn-outline-primary mt-2">Show</button></noscript>
+    </form>
+
+    <div class="small text-muted">
+      <div>Active model: <span class="fw-semibold text-body">{{ active_model }}</span></div>
+      <div>Last refresh:
+        {% if last_refresh %}{{ last_refresh.created_at.strftime("%d %b %Y %H:%M") }} UTC{% else %}never{% endif %}
+      </div>
+    </div>
+
+    {# Refresh button: POSTs to the batch job; JS disables it and shows a spinner. #}
+    <form method="post" action="{{ url_for('forecast.refresh') }}" id="refresh-form" class="ms-auto">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if part %}<input type="hidden" name="part_id" value="{{ part.id }}">{% endif %}
+      <button type="submit" class="btn btn-primary" id="refresh-btn">
+        <i class="ph ph-arrow-clockwise me-1"></i>Refresh forecasts
+      </button>
+    </form>
+  </div>
+</div>
+
+{% if not part %}
+<div class="alert alert-info">There are no parts yet.</div>
+{% elif not data.has_forecast %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body text-center text-muted py-5">
+    <i class="ph ph-hourglass display-6 d-block mb-2"></i>
+    <p class="mb-1"><span class="fw-semibold text-body">{{ part.part_number }} · {{ part.name }}</span>
+      has {{ data.months_of_history }} month{{ '' if data.months_of_history == 1 else 's' }} of demand history.</p>
+    <p class="mb-0">A forecast needs at least {{ min_months }} months, so this part keeps its set
+      reorder point ({{ part.reorder_point }}) for now.</p>
+    <p class="mb-0 mt-2" id="month-to-date">This month so far ({{ data.this_month }}):
+      <span class="fw-semibold text-body">{{ "%g"|format(data.month_to_date) }}</span> unit{{ "" if data.month_to_date == 1 else "s" }}
+      (not yet used in the forecast).</p>
+  </div>
+</div>
+{% else %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 mb-3">{{ part.part_number }} · {{ part.name }}
+          <span class="text-muted fw-normal">(Model: {{ data.model }})</span></h2>
+        <div style="position: relative; height: 340px">
+          <canvas id="forecast-chart" aria-label="Monthly demand and forecast chart" role="img"></canvas>
+        </div>
+        <p class="small mb-0 mt-2" id="month-to-date">
+          <i class="ph ph-triangle me-1 text-primary" aria-hidden="true"></i>
+          This month so far ({{ data.this_month }}):
+          <span class="fw-semibold">{{ "%g"|format(data.month_to_date) }}</span> unit{{ "" if data.month_to_date == 1 else "s" }},
+          <span class="text-muted">not yet used in the forecast (the model only sees complete months).</span></p>
+        <p class="small text-muted mb-0">Shaded band: 95% prediction interval. Forecast made
+          {{ data.created_at.strftime("%d %b %Y %H:%M") }} UTC.</p>
+        {% if "fallback" in data.model %}
+        <p class="small text-muted mb-0"><i class="ph ph-info me-1"></i>Prophet forecast 0
+          for all 3 months although this part sold in the last 12 months, so Croston was used instead.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr><th scope="col">Month</th><th scope="col" class="text-end">Forecast</th>
+                <th scope="col" class="text-end">95% interval</th></tr>
+          </thead>
+          <tbody>
+            {% for r in data.rows %}
+            <tr>
+              <td>{{ r.period.strftime("%b %Y") }}</td>
+              <td class="text-end fw-semibold">{{ "%.1f"|format(r.predicted_qty) }}</td>
+              <td class="text-end text-muted">{{ "%.1f"|format(r.lower) }} – {{ "%.1f"|format(r.upper) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">Reorder plan</h2>
+        <dl class="row small mb-0">
+          <dt class="col-7 fw-normal text-muted">In stock</dt><dd class="col-5 text-end">{{ part.qty_in_stock }}</dd>
+          <dt class="col-7 fw-normal text-muted">Lead time</dt><dd class="col-5 text-end">{{ part.lead_time_days }} days</dd>
+          <dt class="col-7 fw-normal text-muted">Safety stock</dt><dd class="col-5 text-end">{{ "%.1f"|format(data.plan.safety_stock) }}</dd>
+          <dt class="col-7 fw-normal text-muted">Reorder point (s)</dt><dd class="col-5 text-end fw-semibold">{{ part.reorder_point }}</dd>
+          <dt class="col-7 fw-normal text-muted">3-month quantity (Q)</dt><dd class="col-5 text-end">{{ data.plan.review_qty }}</dd>
+          <dt class="col-7 fw-normal text-muted">Order-up-to level (S = s + Q)</dt><dd class="col-5 text-end">{{ part.reorder_point + data.plan.review_qty }}</dd>
+          <dt class="col-7 fw-normal text-muted">Suggested order now</dt><dd class="col-5 text-end fw-semibold">{{ data.plan.suggested_qty }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{# Chart data as JSON, read by the script below. #}
+<script type="application/json" id="chart-data">{{ data.chart|tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Disable the refresh button while the job runs (it can take a minute).
+  document.getElementById("refresh-form").addEventListener("submit", function () {
+    const btn = document.getElementById("refresh-btn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>' +
+                    'Refreshing… <span class="visually-hidden">please wait</span>';
+  });
+</script>
+{% if data and data.has_forecast %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const d = JSON.parse(document.getElementById("chart-data").textContent);
+  // Colours come from the design tokens (charts.js): blue = actual demand (with a fading area),
+  // red = the forecast and this month so far, light blue = the 95% band.
+  AutoSysCharts.draw((c) => [new Chart(document.getElementById("forecast-chart"), {
+    type: "line",
+    data: {
+      labels: d.labels,
+      datasets: [
+        // "order" sets what is painted on top (lowest number last): without it Chart.js
+        // paints the first dataset on top, and the band would hide the forecast line.
+        // Lower bound first, then the upper bound fills down to it ("-1") = the band.
+        {label: "95% interval (lower)", data: d.lower, order: 3, borderWidth: 0, pointRadius: 0, fill: false},
+        {label: "95% interval", data: d.upper, order: 3, borderWidth: 0, pointRadius: 0,
+         backgroundColor: c.band, fill: "-1"},
+        // The area under actual demand fades from blue to transparent (charts.js gradient).
+        {label: "Actual demand", data: d.actual, order: 2, borderColor: c.blue, backgroundColor: c.blueArea,
+         pointBackgroundColor: c.blue, fill: "origin",
+         borderWidth: 2.5, cubicInterpolationMode: "monotone", pointRadius: 2},  // monotone: never dips below 0
+        {label: "Forecast", data: d.forecast, order: 1, borderColor: c.red, backgroundColor: c.red,
+         borderWidth: 2.5, borderDash: [6, 4], pointRadius: 3},
+        // A lone point, not a line: the month is incomplete and not fed to the model.
+        {label: "This month so far, not yet used in the forecast", data: d.month_to_date, order: 0,
+         borderColor: c.red, backgroundColor: c.surface, borderWidth: 2.5, showLine: false,
+         pointStyle: "triangle", pointRadius: 8, pointHoverRadius: 9},
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: {mode: "index", intersect: false},
+      scales: {y: {beginAtZero: true, title: {display: true, text: "Units per month"}, border: {display: false}},
+               x: {grid: {display: false}}},
+      plugins: {
+        // The band is one legend entry; the tooltip names its two edges.
+        legend: {labels: {filter: (item) => item.datasetIndex !== 0}},
+        tooltip: {
+          filter: (item) => item.raw !== null,
+          callbacks: {label: (item) => {
+            const name = ["Lower 95%", "Upper 95%"][item.datasetIndex] || item.dataset.label;
+            return `${name}: ${item.parsed.y.toFixed(1)}`;
+          }},
+        },
+      },
+    },
+  })]);
+</script>
+{% endif %}
+{% endblock %}

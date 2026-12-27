@@ -1,0 +1,4 @@
+class_weight,C,cv_macro_f1,accuracy,macro_f1,top3_accuracy,cooling_precision,cooling_recall,exhaust_precision,exhaust_recall
+None,10.0000,0.5489,0.6444,0.5662,0.8655,0.3939,0.1398,0.4459,0.2558
+balanced,10.0000,0.5558,0.5924,0.5459,0.8498,0.2015,0.5806,0.1323,0.6512
+sqrt,1.0000,0.5766,0.6337,0.5770,0.8545,0.2279,0.5269,0.4186,0.2791

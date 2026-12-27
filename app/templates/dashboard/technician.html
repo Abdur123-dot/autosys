@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% from "dashboard/_widgets.html" import stat_card, empty_state, diagnoses_table, command_banner %}
+{% block title %}{{ t("Dashboard") }}{% endblock %}
+{% block content %}
+{# Command banner: the technician's own work first, then stock they may need. #}
+{% set alerts = [] %}
+{% if summary.awaiting_confirmation %}
+  {% set waiting = summary.awaiting_confirmation %}
+  {% set text = t("1 of your diagnoses waits for confirmation") if waiting == 1
+                else t("{count} of your diagnoses wait for confirmation", count=waiting) %}
+  {% set _ = alerts.append(("red", "hourglass", text, url_for('diagnosis.history', status='unconfirmed'))) %}
+{% endif %}
+{% if banner.low_stock %}
+  {% set _ = alerts.append(("plain", "warning", t("{count} parts are low on stock", count=banner.low_stock), url_for('inventory.alerts'))) %}
+{% endif %}
+{{ command_banner(t("Welcome, {name}", name=current_user.name), banner.today, alerts, [
+    (true, "plus-circle", "New diagnosis", url_for('diagnosis.new')),
+    (false, "package", "Parts inventory", url_for('inventory.index')),
+]) }}
+
+<div class="row g-3 mb-4">
+  {{ stat_card("clipboard2-pulse", "My diagnoses this week", summary.my_this_week, "since Monday",
+               tone="blue", rise=1) }}
+  {{ stat_card("hourglass-split", "Waiting for confirmation", summary.awaiting_confirmation,
+               "confirm the fault and parts used", url_for('diagnosis.history', status='unconfirmed'), tone="red", dark=True, rise=2) }}
+  {{ stat_card("warning", "Low-stock parts", banner.low_stock, "at or below reorder point",
+               url_for('inventory.alerts'), tone="red", rise=3) }}
+  {{ stat_card("x-circle", "Out of stock", banner.out_of_stock, "check before promising a repair",
+               url_for('inventory.index', status='out'), tone="black", rise=4) }}
+</div>
+
+<div class="card rise rise-5">
+  <div class="card-header justify-content-between">
+    <span class="d-inline-flex align-items-center gap-2"><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i>{{ t("My recent diagnoses") }}</span>
+    <a href="{{ url_for('diagnosis.history') }}" class="small fw-normal">{{ t("All history") }}</a>
+  </div>
+  {% if summary.recent %}
+    {{ diagnoses_table(summary.recent, show_user=False) }}
+  {% else %}
+    {{ empty_state("inbox", "You have not run a diagnosis yet. Start one with New diagnosis.") }}
+  {% endif %}
+</div>
+{% endblock %}

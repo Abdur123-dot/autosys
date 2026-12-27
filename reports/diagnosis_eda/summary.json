@@ -1,0 +1,60 @@
+{
+  "counts": {
+    "raw_rows": 2277123,
+    "vehicle_rows": 1387611,
+    "mapped_rows": 854779,
+    "single_category_complaints": 555371,
+    "multi_category_complaints_dropped": 123670,
+    "complaints_with_symptoms": 151898,
+    "final_rows": 19107
+  },
+  "class_distribution_before_downsampling": {
+    "Engine": 47617,
+    "Transmission": 29944,
+    "Electrical": 27396,
+    "Fuel System": 16022,
+    "Brakes": 15769,
+    "Steering & Suspension": 14043,
+    "Exhaust": 641,
+    "Cooling": 466
+  },
+  "class_distribution_final": {
+    "Brakes": 3000,
+    "Steering & Suspension": 3000,
+    "Transmission": 3000,
+    "Fuel System": 3000,
+    "Engine": 3000,
+    "Electrical": 3000,
+    "Exhaust": 641,
+    "Cooling": 466
+  },
+  "symptom_frequency_final": {
+    "W01": 4077,
+    "P03": 3033,
+    "P06": 1498,
+    "P01": 1454,
+    "H02": 1228,
+    "P04": 1192,
+    "S03": 1026,
+    "P05": 1012,
+    "H03": 977,
+    "N04": 835,
+    "W03": 725,
+    "L01": 633,
+    "S01": 625,
+    "N03": 567,
+    "H01": 559,
+    "P02": 531,
+    "N02": 417,
+    "L02": 399,
+    "N01": 361,
+    "W05": 337,
+    "S02": 297,
+    "L04": 293,
+    "L03": 224,
+    "N06": 210,
+    "W02": 189,
+    "W04": 173,
+    "N05": 151
+  }
+}

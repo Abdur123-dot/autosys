@@ -1,0 +1,48 @@
+{# Reusable form helpers. Import with: {% from "_macros.html" import render_field %} #}
+
+{# A labelled Bootstrap input with its validation errors underneath.
+   input_class: "form-control" for text/number inputs, "form-select" for dropdowns. #}
+{% macro render_field(field, help=None, input_class="form-control") %}
+  <div class="mb-3">
+    {{ field.label(text=t(field.label.text), class="form-label") }}
+    {{ field(class=input_class + (" is-invalid" if field.errors else ""), **kwargs) }}
+    {% if help %}<div class="form-text">{{ t(help) }}</div>{% endif %}
+    {% for error in field.errors %}
+      <div class="invalid-feedback">{{ t(error) }}</div>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{# Page heading: the page's icon in a red square, the title, one short line. #}
+{% macro page_header(title, icon, subtitle=None) %}
+  <div class="page-head rise">
+    <h1 class="h3 mb-1"><span class="head-icon" aria-hidden="true"><i class="ph ph-{{ icon|ph }}"></i></span>{{ t(title) }}</h1>
+    {% if subtitle %}<p class="text-muted mb-0">{{ t(subtitle) }}</p>{% endif %}
+  </div>
+{% endmacro %}
+
+{# Coloured badge for a part's stock status ("ok", "low" or "out").
+   ok_label lets a page say e.g. "In stock" instead of "OK". #}
+{% macro status_badge(status, ok_label="OK") %}
+  {% if status == "out" %}<span class="badge text-bg-danger"><i class="ph ph-x-circle me-1" aria-hidden="true"></i>{{ t("Out") }}</span>
+  {% elif status == "low" %}<span class="badge text-bg-warning"><i class="ph ph-warning me-1" aria-hidden="true"></i>{{ t("Low") }}</span>
+  {% else %}<span class="badge text-bg-success"><i class="ph ph-check-circle me-1" aria-hidden="true"></i>{{ t(ok_label) }}</span>{% endif %}
+{% endmacro %}
+
+{# Previous / Page x of y / Next links. `args` holds the other query-string
+   values (search, filters, sort) so they are kept when changing page. #}
+{% macro pager(pagination, endpoint, args, label="Pages") %}
+  {% if pagination.pages > 1 %}
+  <nav class="mt-3" aria-label="{{ t(label) }}">
+    <ul class="pagination justify-content-center">
+      <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+        <a class="page-link" href="{{ url_for(endpoint, page=pagination.prev_num, **args) }}">{{ t("Previous") }}</a>
+      </li>
+      <li class="page-item disabled"><span class="page-link">{{ t("Page {page} of {pages}", page=pagination.page, pages=pagination.pages) }}</span></li>
+      <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+        <a class="page-link" href="{{ url_for(endpoint, page=pagination.next_num, **args) }}">{{ t("Next") }}</a>
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+{% endmacro %}

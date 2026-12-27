@@ -1,0 +1,452 @@
+{
+  "best_model": "Prophet",
+  "version": "20261101-210341",
+  "trained_at": "2026-11-01T21:03:41",
+  "selected_by": "lowest median MASE over 30 parts (rolling origin, last 12 months, 1-step ahead); models within 0.02 tied, simplest wins (Naive < Croston < ARIMA < Prophet); the hybrid replaces a Prophet winner only if within 0.02 of it",
+  "tied_models": [
+    "Prophet"
+  ],
+  "random_state": 42,
+  "evaluation_period": [
+    "2025-11-01",
+    "2026-10-01"
+  ],
+  "runtime_seconds": 65.8,
+  "seconds_per_model": {
+    "Naive": 0.1,
+    "Croston": 0.1,
+    "ARIMA": 23.0,
+    "Prophet": 41.7
+  },
+  "model_settings": {
+    "Naive": "seasonal naive (lag 12) with 12+ months, else last value",
+    "Croston": "SBA, alpha=0.1",
+    "ARIMA": "order by AIC over p,d,q in {0,1}; constant when d=0",
+    "Prophet": "yearly_seasonality=3 Fourier terms, uncertainty_samples=200",
+    "Prophet + Croston fallback": "Prophet; Croston if Prophet's 3-month forecast sums to 0 with demand in the last 12 months"
+  },
+  "hybrid_fallback": {
+    "rule": "Prophet's 3-month forecast sums to 0 although the part sold in the last 12 months",
+    "triggered_forecasts": 53,
+    "total_forecasts": 360,
+    "parts_triggered": 12,
+    "parts": [
+      "BRK-2002",
+      "COO-6002",
+      "COO-6004",
+      "ELE-3001",
+      "ENG-1004",
+      "EXH-8001",
+      "EXH-8003",
+      "FUE-7002",
+      "FUE-7003",
+      "SUS-5004",
+      "SUS-5005",
+      "TRN-4001"
+    ],
+    "decision": "not shipped: median MASE 0.538 is 0.038 worse than Prophet's 0.500 (more than the 0.02 tolerance)"
+  },
+  "registry_metrics": {
+    "mase_median": 0.4996,
+    "mase_mean": 0.6921,
+    "mae_mean": 1.077,
+    "rmse_mean": 1.4575,
+    "coverage_95": 0.9306,
+    "parts": 30,
+    "test_months": 12
+  },
+  "summary": [
+    {
+      "Model": "Naive",
+      "MAE_mean": 1.3805555556,
+      "MAE_median": 1.3333333333,
+      "RMSE_mean": 1.9320028044,
+      "RMSE_median": 1.7793589649,
+      "MASE_mean": 0.8611117765,
+      "MASE_median": 0.7310642765,
+      "coverage_95": 0.9583333333,
+      "parts_won": 5
+    },
+    {
+      "Model": "Croston",
+      "MAE_mean": 1.2587012072,
+      "MAE_median": 1.1605243832,
+      "RMSE_mean": 1.4598123179,
+      "RMSE_median": 1.2911833078,
+      "MASE_mean": 0.7962495966,
+      "MASE_median": 0.68520761,
+      "coverage_95": 0.9694444444,
+      "parts_won": 4
+    },
+    {
+      "Model": "ARIMA",
+      "MAE_mean": 1.1806081225,
+      "MAE_median": 1.0873127286,
+      "RMSE_mean": 1.426466967,
+      "RMSE_median": 1.282495112,
+      "MASE_mean": 0.7566833231,
+      "MASE_median": 0.610712517,
+      "coverage_95": 0.9694444444,
+      "parts_won": 4
+    },
+    {
+      "Model": "Prophet",
+      "MAE_mean": 1.0770472137,
+      "MAE_median": 0.9365704089,
+      "RMSE_mean": 1.4575140425,
+      "RMSE_median": 1.3361430894,
+      "MASE_mean": 0.6920886567,
+      "MASE_median": 0.4995582724,
+      "coverage_95": 0.9305555556,
+      "parts_won": 15
+    },
+    {
+      "Model": "Prophet + Croston fallback",
+      "MAE_mean": 1.1459519124,
+      "MAE_median": 1.0488718747,
+      "RMSE_mean": 1.4628072907,
+      "RMSE_median": 1.3281134273,
+      "MASE_mean": 0.7348289403,
+      "MASE_median": 0.5379493264,
+      "coverage_95": 0.9444444444,
+      "parts_won": 2
+    }
+  ],
+  "per_part": [
+    {
+      "Part": "BRK-2001",
+      "Naive": 0.5805555556,
+      "Croston": 0.4529918172,
+      "ARIMA": 0.4446707135,
+      "Prophet": 0.499690321,
+      "Prophet + Croston fallback": 0.499690321,
+      "pct_zero_months": 29.4118,
+      "demand_class": "intermittent",
+      "best": "ARIMA"
+    },
+    {
+      "Part": "BRK-2002",
+      "Naive": 0.4465811966,
+      "Croston": 0.6851451438,
+      "ARIMA": 0.1351532234,
+      "Prophet": 0.1530318402,
+      "Prophet + Croston fallback": 0.3585753833,
+      "pct_zero_months": 39.2157,
+      "demand_class": "intermittent",
+      "best": "ARIMA"
+    },
+    {
+      "Part": "BRK-2003",
+      "Naive": 3.7604166667,
+      "Croston": 4.092473225,
+      "ARIMA": 4.608717559,
+      "Prophet": 4.1163923133,
+      "Prophet + Croston fallback": 4.1163923133,
+      "pct_zero_months": 58.8235,
+      "demand_class": "intermittent",
+      "best": "Naive"
+    },
+    {
+      "Part": "BRK-2004",
+      "Naive": 0.9382716049,
+      "Croston": 1.0286223504,
+      "ARIMA": 1.1518600418,
+      "Prophet": 1.0894420327,
+      "Prophet + Croston fallback": 1.0894420327,
+      "pct_zero_months": 25.4902,
+      "demand_class": "intermittent",
+      "best": "Naive"
+    },
+    {
+      "Part": "BRK-2006",
+      "Naive": 0.7388888889,
+      "Croston": 0.625686822,
+      "ARIMA": 0.5989089193,
+      "Prophet": 0.4982882741,
+      "Prophet + Croston fallback": 0.4982882741,
+      "pct_zero_months": 33.3333,
+      "demand_class": "intermittent",
+      "best": "Prophet"
+    },
+    {
+      "Part": "COO-6002",
+      "Naive": 0.7037037037,
+      "Croston": 0.7473614195,
+      "ARIMA": 0.782528976,
+      "Prophet": 0.4715515701,
+      "Prophet + Croston fallback": 0.609956314,
+      "pct_zero_months": 64.7059,
+      "demand_class": "lumpy",
+      "best": "Prophet"
+    },
+    {
+      "Part": "COO-6003",
+      "Naive": 1.0215053763,
+      "Croston": 0.6852700761,
+      "ARIMA": 0.6860001213,
+      "Prophet": 0.5652392218,
+      "Prophet + Croston fallback": 0.5652392218,
+      "pct_zero_months": 25.4902,
+      "demand_class": "lumpy",
+      "best": "Prophet"
+    },
+    {
+      "Part": "COO-6004",
+      "Naive": 0.9661016949,
+      "Croston": 0.5706040089,
+      "ARIMA": 0.57460665,
+      "Prophet": 0.5733185755,
+      "Prophet + Croston fallback": 0.5106594311,
+      "pct_zero_months": 31.3725,
+      "demand_class": "intermittent",
+      "best": "Prophet + Croston fallback"
+    },
+    {
+      "Part": "COO-6005",
+      "Naive": 0.931372549,
+      "Croston": 0.6896959514,
+      "ARIMA": 0.7404191958,
+      "Prophet": 0.8083482539,
+      "Prophet + Croston fallback": 0.8083482539,
+      "pct_zero_months": 29.4118,
+      "demand_class": "intermittent",
+      "best": "Croston"
+    },
+    {
+      "Part": "ELE-3001",
+      "Naive": 0.5567765568,
+      "Croston": 0.4319077324,
+      "ARIMA": 0.451573772,
+      "Prophet": 0.4117624641,
+      "Prophet + Croston fallback": 0.4614755701,
+      "pct_zero_months": 43.1373,
+      "demand_class": "lumpy",
+      "best": "Prophet"
+    },
+    {
+      "Part": "ELE-3004",
+      "Naive": 0.3518518519,
+      "Croston": 0.5658497295,
+      "ARIMA": 0.4821138901,
+      "Prophet": 0.350500908,
+      "Prophet + Croston fallback": 0.350500908,
+      "pct_zero_months": 33.3333,
+      "demand_class": "intermittent",
+      "best": "Prophet"
+    },
+    {
+      "Part": "ELE-3005",
+      "Naive": 0.7364341085,
+      "Croston": 0.5765471634,
+      "ARIMA": 0.6679806096,
+      "Prophet": 0.4983425965,
+      "Prophet + Croston fallback": 0.4983425965,
+      "pct_zero_months": 35.2941,
+      "demand_class": "lumpy",
+      "best": "Prophet"
+    },
+    {
+      "Part": "ENG-1001",
+      "Naive": 1.3397435897,
+      "Croston": 0.9865291455,
+      "ARIMA": 0.8862824487,
+      "Prophet": 1.1735736921,
+      "Prophet + Croston fallback": 1.1735736921,
+      "pct_zero_months": 29.4118,
+      "demand_class": "intermittent",
+      "best": "ARIMA"
+    },
+    {
+      "Part": "ENG-1002",
+      "Naive": 0.6985294118,
+      "Croston": 0.5870956156,
+      "ARIMA": 0.6109199135,
+      "Prophet": 0.7047856729,
+      "Prophet + Croston fallback": 0.7047856729,
+      "pct_zero_months": 29.4118,
+      "demand_class": "intermittent",
+      "best": "Croston"
+    },
+    {
+      "Part": "ENG-1003",
+      "Naive": 0.5,
+      "Croston": 0.5601792977,
+      "ARIMA": 0.4507480225,
+      "Prophet": 0.3642032911,
+      "Prophet + Croston fallback": 0.3642032911,
+      "pct_zero_months": 50.9804,
+      "demand_class": "lumpy",
+      "best": "Prophet"
+    },
+    {
+      "Part": "ENG-1004",
+      "Naive": 0.9124293785,
+      "Croston": 0.9225294644,
+      "ARIMA": 0.4231535888,
+      "Prophet": 0.2550822535,
+      "Prophet + Croston fallback": 0.4369307354,
+      "pct_zero_months": 31.3725,
+      "demand_class": "intermittent",
+      "best": "Prophet"
+    },
+    {
+      "Part": "ENG-1006",
+      "Naive": 1.0230769231,
+      "Croston": 0.585097308,
+      "ARIMA": 0.6105051204,
+      "Prophet": 0.4994262237,
+      "Prophet + Croston fallback": 0.4994262237,
+      "pct_zero_months": 27.451,
+      "demand_class": "lumpy",
+      "best": "Prophet"
+    },
+    {
+      "Part": "EXH-8001",
+      "Naive": 0.7097701149,
+      "Croston": 0.7932395839,
+      "ARIMA": 0.9821466379,
+      "Prophet": 0.8620469825,
+      "Prophet + Croston fallback": 0.9211785617,
+      "pct_zero_months": 37.2549,
+      "demand_class": "lumpy",
+      "best": "Naive"
+    },
+    {
+      "Part": "EXH-8003",
+      "Naive": 0.5911111111,
+      "Croston": 0.375464196,
+      "ARIMA": 0.3478603271,
+      "Prophet": 0.3935349524,
+      "Prophet + Croston fallback": 0.4224783123,
+      "pct_zero_months": 29.4118,
+      "demand_class": "intermittent",
+      "best": "ARIMA"
+    },
+    {
+      "Part": "FUE-7002",
+      "Naive": 0.7256944444,
+      "Croston": 0.7565621993,
+      "ARIMA": 0.5603894144,
+      "Prophet": 0.3497746636,
+      "Prophet + Croston fallback": 0.3714650673,
+      "pct_zero_months": 27.451,
+      "demand_class": "intermittent",
+      "best": "Prophet"
+    },
+    {
+      "Part": "FUE-7003",
+      "Naive": 0.5805555556,
+      "Croston": 0.7566289278,
+      "ARIMA": 0.288352812,
+      "Prophet": 0.2409912505,
+      "Prophet + Croston fallback": 0.635087992,
+      "pct_zero_months": 41.1765,
+      "demand_class": "lumpy",
+      "best": "Prophet"
+    },
+    {
+      "Part": "SUS-5001",
+      "Naive": 0.697740113,
+      "Croston": 0.7212654327,
+      "ARIMA": 0.7138529333,
+      "Prophet": 0.7631690424,
+      "Prophet + Croston fallback": 0.7631690424,
+      "pct_zero_months": 31.3725,
+      "demand_class": "intermittent",
+      "best": "Naive"
+    },
+    {
+      "Part": "SUS-5002",
+      "Naive": 0.6846846847,
+      "Croston": 0.5451757899,
+      "ARIMA": 0.5064491256,
+      "Prophet": 0.4883043152,
+      "Prophet + Croston fallback": 0.4883043152,
+      "pct_zero_months": 31.3725,
+      "demand_class": "intermittent",
+      "best": "Prophet"
+    },
+    {
+      "Part": "SUS-5003",
+      "Naive": 0.890625,
+      "Croston": 0.5255202523,
+      "ARIMA": 0.532939428,
+      "Prophet": 0.641611939,
+      "Prophet + Croston fallback": 0.641611939,
+      "pct_zero_months": 25.4902,
+      "demand_class": "intermittent",
+      "best": "Croston"
+    },
+    {
+      "Part": "SUS-5004",
+      "Naive": 0.6,
+      "Croston": 0.5793007981,
+      "ARIMA": 0.7010330466,
+      "Prophet": 0.4933720526,
+      "Prophet + Croston fallback": 0.4286349169,
+      "pct_zero_months": 54.902,
+      "demand_class": "lumpy",
+      "best": "Prophet + Croston fallback"
+    },
+    {
+      "Part": "SUS-5005",
+      "Naive": 0.8034825871,
+      "Croston": 0.7743118857,
+      "ARIMA": 0.7748301046,
+      "Prophet": 0.6140171828,
+      "Prophet + Croston fallback": 0.6809928005,
+      "pct_zero_months": 37.2549,
+      "demand_class": "intermittent",
+      "best": "Prophet"
+    },
+    {
+      "Part": "SUS-5006",
+      "Naive": 0.5358974359,
+      "Croston": 0.911848873,
+      "ARIMA": 0.8091892726,
+      "Prophet": 0.7845575453,
+      "Prophet + Croston fallback": 0.7845575453,
+      "pct_zero_months": 39.2157,
+      "demand_class": "intermittent",
+      "best": "Naive"
+    },
+    {
+      "Part": "TRN-4001",
+      "Naive": 0.8758865248,
+      "Croston": 0.9106833501,
+      "ARIMA": 0.7596026514,
+      "Prophet": 0.5664011985,
+      "Prophet + Croston fallback": 0.8296584123,
+      "pct_zero_months": 39.2157,
+      "demand_class": "intermittent",
+      "best": "Prophet"
+    },
+    {
+      "Part": "TRN-4002",
+      "Naive": 1.14,
+      "Croston": 1.0402882521,
+      "ARIMA": 1.0586393306,
+      "Prophet": 1.1806065313,
+      "Prophet + Croston fallback": 1.1806065313,
+      "pct_zero_months": 60.7843,
+      "demand_class": "intermittent",
+      "best": "Croston"
+    },
+    {
+      "Part": "TRN-4005",
+      "Naive": 0.7916666667,
+      "Croston": 0.4036120858,
+      "ARIMA": 0.3590718429,
+      "Prophet": 0.3512925393,
+      "Prophet + Croston fallback": 0.3512925393,
+      "pct_zero_months": 25.4902,
+      "demand_class": "intermittent",
+      "best": "Prophet"
+    }
+  ],
+  "example_parts": [
+    "BRK-2004",
+    "BRK-2006",
+    "COO-6002"
+  ]
+}

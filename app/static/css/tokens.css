@@ -1,0 +1,424 @@
+/*
+ * AutoSys design tokens, shared by the public site and every app screen.
+ *
+ * Palette: red, blue, black and white (chosen by the user, December 2026).
+ *   red  (#CE1C2B) = the brand and the main action, and the Low / Out stock states
+ *   blue (#1B5FC5) = links, data, charts, focus rings and the In stock state
+ *   black / white  = everything else
+ *
+ * Two colour layers:
+ *   1. --core-*   raw palettes, 00 (near white) to 1000 (near black).
+ *   2. role tokens (--surface-*, --text-*, --border-*, --action-*, --icon-*,
+ *      --status-*, --chart-*) that only ALIAS core colours, with a light and a
+ *      dark mode. Pages use role tokens only, never --core-* directly.
+ *
+ * All 66 text/background pairs were checked for WCAG contrast in both modes
+ * (4.5:1 for text, 3:1 for borders, icons, chart marks and focus rings).
+ *
+ * The theme follows the system setting unless the visitor picks one with the
+ * toggle; the inline script in the page head then sets data-theme (and
+ * data-bs-theme for Bootstrap) on <html>.
+ */
+
+/* ---------- Fonts (vendored, see app/static/vendor) ----------
+ * Manrope: the one typeface of the site (variable, weights 200 to 800).
+ * Geist Mono: only for part numbers, codes and figures. */
+@font-face {
+  font-family: "Manrope";
+  src: url("../vendor/manrope/manrope-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("../vendor/manrope/manrope-latin-ext-wght-normal.woff2") format("woff2-variations");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../vendor/geist/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ---------- Layer 1: core colours ---------- */
+  --core-gray-00: #FFFFFF;
+  --core-gray-50: #F7F7F7;
+  --core-gray-100: #EFEFEF;
+  --core-gray-150: #E5E5E5;
+  --core-gray-200: #D6D6D6;
+  --core-gray-250: #C4C4C4;
+  --core-gray-300: #B0B0B0;
+  --core-gray-400: #9B9B9B;
+  --core-gray-450: #8A8A8A;
+  --core-gray-500: #6B6B6B;
+  --core-gray-600: #5C5C5C;
+  --core-gray-700: #454545;
+  --core-gray-750: #313131;
+  --core-gray-800: #272727;
+  --core-gray-850: #1F1F1F;
+  --core-gray-870: #181818;
+  --core-gray-900: #121212;
+  --core-gray-950: #0A0A0A;
+  --core-gray-1000: #000000;
+  --core-red-00: #FDF2F3;
+  --core-red-50: #FCE9EA;
+  --core-red-100: #F9D7DA;
+  --core-red-150: #F6C0C5;
+  --core-red-200: #F2A1A8;
+  --core-red-300: #ED7882;
+  --core-red-350: #E85461;
+  --core-red-400: #E33544;
+  --core-red-450: #E01F2F;
+  --core-red-500: #CE1C2B;
+  --core-red-600: #AF1824;
+  --core-red-700: #90141E;
+  --core-red-800: #6C0F16;
+  --core-red-850: #550C12;
+  --core-red-900: #3F090D;
+  --core-red-950: #2D0609;
+  --core-red-1000: #160305;
+  --core-blue-00: #F2F6FD;
+  --core-blue-50: #E9F0FC;
+  --core-blue-100: #D7E5F9;
+  --core-blue-150: #C0D6F6;
+  --core-blue-200: #A1C1F2;
+  --core-blue-300: #78A7ED;
+  --core-blue-350: #5D95E9;
+  --core-blue-400: #3A7EE4;
+  --core-blue-450: #1F6CE0;
+  --core-blue-500: #1B5FC5;
+  --core-blue-600: #1750A6;
+  --core-blue-700: #124187;
+  --core-blue-800: #0F346C;
+  --core-blue-850: #0C2955;
+  --core-blue-900: #091E3F;
+  --core-blue-950: #06162D;
+  --core-blue-1000: #030B16;
+
+  /* ---------- Spacing (only these values) ---------- */
+  --spacing-0: 0;
+  --spacing-25: 2px;
+  --spacing-50: 4px;
+  --spacing-75: 8px;
+  --spacing-100: 12px;
+  --spacing-200: 16px;
+  --spacing-300: 24px;
+  --spacing-400: 32px;
+  --spacing-500: 40px;
+  --spacing-600: 48px;
+  --spacing-700: 64px;
+  --spacing-800: 80px;
+  --spacing-900: 96px;
+
+  /* ---------- Corner radius (Tailwind steps) ---------- */
+  --radius-0: 0;
+  --radius-2: 2px;
+  --radius-4: 4px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-24: 24px;
+  --radius-full: 9999px;
+
+  /* ---------- Type ---------- */
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  /* ---------- Motion: weighted, decelerating into place ---------- */
+  --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-layout: 500ms;
+  --duration-color: 300ms;
+  --duration-reveal: 700ms;
+
+  /* ---------- Layer 2: colour system, light mode (default) ---------- */
+  --surface-page: var(--core-gray-50);
+  --surface-primary: var(--core-gray-00);
+  --surface-secondary: var(--core-gray-100);
+  --surface-hover: var(--core-gray-150);
+  --surface-inverted: var(--core-gray-1000);
+  --surface-nav: var(--core-gray-1000);
+  --surface-accent-subtle: var(--core-red-50);
+  --surface-info-subtle: var(--core-blue-50);
+  --text-primary: var(--core-gray-1000);
+  --text-secondary: var(--core-gray-600);
+  --text-tertiary: var(--core-gray-500);
+  --text-inverted: var(--core-gray-00);
+  --text-on-action: var(--core-gray-00);
+  --text-on-nav: var(--core-gray-00);
+  --text-accent: var(--core-red-500);
+  --text-link: var(--core-blue-500);
+  --border-primary: var(--core-gray-150);
+  --border-strong: var(--core-gray-450);
+  --border-action: var(--core-red-500);
+  --action-primary: var(--core-red-500);
+  --action-primary-hover: var(--core-red-600);
+  --action-primary-click: var(--core-red-700);
+  --action-primary-disabled: var(--core-red-200);
+  --action-secondary: var(--core-gray-00);
+  --action-secondary-hover: var(--core-gray-100);
+  --action-secondary-click: var(--core-gray-150);
+  --action-blue: var(--core-blue-500);
+  --action-blue-hover: var(--core-blue-600);
+  --focus-ring: var(--core-blue-500);
+  --icon-default: var(--core-gray-1000);
+  --icon-subtle: var(--core-gray-500);
+  --icon-accent: var(--core-red-500);
+  --icon-info: var(--core-blue-500);
+  --status-ok-fg: var(--core-blue-600);
+  --status-ok-bg: var(--core-blue-50);
+  --status-low-fg: var(--core-red-600);
+  --status-low-bg: var(--core-red-50);
+  --status-out-fg: var(--core-gray-00);
+  --status-out-bg: var(--core-red-500);
+  --chart-1: var(--core-blue-500);
+  --chart-2: var(--core-red-500);
+  --chart-3: var(--core-gray-450);
+  --chart-band: var(--core-blue-200);
+  --chart-grid: var(--core-gray-150);
+  --chart-text: var(--core-gray-600);
+  --hero-gradient: linear-gradient(90deg, #000000, #666666);
+  --overlay-nav: rgb(255 255 255 / 0.72);
+  --overlay-menu: rgb(247 247 247 / 0.94);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.06);
+  /* Gradients (added December 2026 at the user's request). Each one stays
+     within one hue (red, blue or grey); red and blue meet only through
+     transparent, so no purple appears. Red and blue fills start at red 500 /
+     blue 450, so white text keeps 5.5:1 / 4.9:1 at the brightest end. */
+  --chart-1-deep: var(--core-blue-700);
+  --chart-2-deep: var(--core-red-700);
+  --grad-red: linear-gradient(135deg, var(--core-red-500) 0%, var(--core-red-800) 100%);
+  --grad-blue: linear-gradient(135deg, var(--core-blue-450) 0%, var(--core-blue-800) 100%);
+  --grad-rule: linear-gradient(90deg, var(--core-red-500), transparent 50%, var(--core-blue-500));
+  --grad-surface: linear-gradient(180deg, #FFFFFF 0%, #FBFBFB 100%);
+  --grad-accent-text: linear-gradient(90deg, var(--core-red-500), var(--core-red-700));
+  --glow-red: rgb(206 28 43 / 0.10);
+  --glow-blue: rgb(27 95 197 / 0.10);
+  --grid-line: rgb(0 0 0 / 0.05);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -12px rgb(0 0 0 / 0.14);
+  --shadow-red: 0 8px 24px -8px rgb(206 28 43 / 0.55);
+  --shadow-blue: 0 8px 24px -8px rgb(27 95 197 / 0.55);
+  --edge-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  color-scheme: light;
+}
+
+/* ---------- Layer 2: colour system, dark mode ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-page: var(--core-gray-1000);
+    --surface-primary: var(--core-gray-870);
+    --surface-secondary: var(--core-gray-850);
+    --surface-hover: var(--core-gray-800);
+    --surface-inverted: var(--core-gray-00);
+    --surface-nav: var(--core-gray-870);
+    --surface-accent-subtle: var(--core-red-950);
+    --surface-info-subtle: var(--core-blue-950);
+    --text-primary: var(--core-gray-00);
+    --text-secondary: var(--core-gray-250);
+    --text-tertiary: var(--core-gray-400);
+    --text-inverted: var(--core-gray-1000);
+    --text-on-action: var(--core-gray-00);
+    --text-on-nav: var(--core-gray-00);
+    --text-accent: var(--core-red-350);
+    --text-link: var(--core-blue-350);
+    --border-primary: var(--core-gray-800);
+    --border-strong: var(--core-gray-500);
+    --border-action: var(--core-red-350);
+    --action-primary: var(--core-red-500);
+    --action-primary-hover: var(--core-red-600);
+    --action-primary-click: var(--core-red-700);
+    --action-primary-disabled: var(--core-red-850);
+    --action-secondary: var(--core-gray-850);
+    --action-secondary-hover: var(--core-gray-800);
+    --action-secondary-click: var(--core-gray-750);
+    --action-blue: var(--core-blue-500);
+    --action-blue-hover: var(--core-blue-600);
+    --focus-ring: var(--core-blue-350);
+    --icon-default: var(--core-gray-00);
+    --icon-subtle: var(--core-gray-400);
+    --icon-accent: var(--core-red-350);
+    --icon-info: var(--core-blue-350);
+    --status-ok-fg: var(--core-blue-300);
+    --status-ok-bg: var(--core-blue-950);
+    --status-low-fg: var(--core-red-300);
+    --status-low-bg: var(--core-red-950);
+    --status-out-fg: var(--core-gray-00);
+    --status-out-bg: var(--core-red-500);
+    --chart-1: var(--core-blue-350);
+    --chart-2: var(--core-red-350);
+    --chart-3: var(--core-gray-450);
+    --chart-band: var(--core-blue-800);
+    --chart-grid: var(--core-gray-800);
+    --chart-text: var(--core-gray-250);
+    --hero-gradient: linear-gradient(90deg, #FFFFFF, #9B9B9B);
+    --overlay-nav: rgb(0 0 0 / 0.72);
+    --overlay-menu: rgb(0 0 0 / 0.94);
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.4);
+    --chart-1-deep: var(--core-blue-700);
+    --chart-2-deep: var(--core-red-800);
+    --grad-red: linear-gradient(135deg, var(--core-red-500) 0%, var(--core-red-800) 100%);
+    --grad-blue: linear-gradient(135deg, var(--core-blue-450) 0%, var(--core-blue-800) 100%);
+    --grad-rule: linear-gradient(90deg, var(--core-red-450), transparent 50%, var(--core-blue-450));
+    --grad-surface: linear-gradient(180deg, #1C1C1C 0%, #141414 100%);
+    --grad-accent-text: linear-gradient(90deg, var(--core-red-350), var(--core-red-500));
+    --glow-red: rgb(206 28 43 / 0.26);
+    --glow-blue: rgb(31 108 224 / 0.24);
+    --grid-line: rgb(255 255 255 / 0.045);
+    --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.6), 0 16px 40px -16px rgb(0 0 0 / 0.8);
+    --shadow-red: 0 8px 28px -8px rgb(224 31 47 / 0.6);
+    --shadow-blue: 0 8px 28px -8px rgb(31 108 224 / 0.6);
+    --edge-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --surface-page: var(--core-gray-1000);
+  --surface-primary: var(--core-gray-870);
+  --surface-secondary: var(--core-gray-850);
+  --surface-hover: var(--core-gray-800);
+  --surface-inverted: var(--core-gray-00);
+  --surface-nav: var(--core-gray-870);
+  --surface-accent-subtle: var(--core-red-950);
+  --surface-info-subtle: var(--core-blue-950);
+  --text-primary: var(--core-gray-00);
+  --text-secondary: var(--core-gray-250);
+  --text-tertiary: var(--core-gray-400);
+  --text-inverted: var(--core-gray-1000);
+  --text-on-action: var(--core-gray-00);
+  --text-on-nav: var(--core-gray-00);
+  --text-accent: var(--core-red-350);
+  --text-link: var(--core-blue-350);
+  --border-primary: var(--core-gray-800);
+  --border-strong: var(--core-gray-500);
+  --border-action: var(--core-red-350);
+  --action-primary: var(--core-red-500);
+  --action-primary-hover: var(--core-red-600);
+  --action-primary-click: var(--core-red-700);
+  --action-primary-disabled: var(--core-red-850);
+  --action-secondary: var(--core-gray-850);
+  --action-secondary-hover: var(--core-gray-800);
+  --action-secondary-click: var(--core-gray-750);
+  --action-blue: var(--core-blue-500);
+  --action-blue-hover: var(--core-blue-600);
+  --focus-ring: var(--core-blue-350);
+  --icon-default: var(--core-gray-00);
+  --icon-subtle: var(--core-gray-400);
+  --icon-accent: var(--core-red-350);
+  --icon-info: var(--core-blue-350);
+  --status-ok-fg: var(--core-blue-300);
+  --status-ok-bg: var(--core-blue-950);
+  --status-low-fg: var(--core-red-300);
+  --status-low-bg: var(--core-red-950);
+  --status-out-fg: var(--core-gray-00);
+  --status-out-bg: var(--core-red-500);
+  --chart-1: var(--core-blue-350);
+  --chart-2: var(--core-red-350);
+  --chart-3: var(--core-gray-450);
+  --chart-band: var(--core-blue-800);
+  --chart-grid: var(--core-gray-800);
+  --chart-text: var(--core-gray-250);
+  --hero-gradient: linear-gradient(90deg, #FFFFFF, #9B9B9B);
+  --overlay-nav: rgb(0 0 0 / 0.72);
+  --overlay-menu: rgb(0 0 0 / 0.94);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.4);
+  --chart-1-deep: var(--core-blue-700);
+  --chart-2-deep: var(--core-red-800);
+  --grad-red: linear-gradient(135deg, var(--core-red-500) 0%, var(--core-red-800) 100%);
+  --grad-blue: linear-gradient(135deg, var(--core-blue-450) 0%, var(--core-blue-800) 100%);
+  --grad-rule: linear-gradient(90deg, var(--core-red-450), transparent 50%, var(--core-blue-450));
+  --grad-surface: linear-gradient(180deg, #1C1C1C 0%, #141414 100%);
+  --grad-accent-text: linear-gradient(90deg, var(--core-red-350), var(--core-red-500));
+  --glow-red: rgb(206 28 43 / 0.26);
+  --glow-blue: rgb(31 108 224 / 0.24);
+  --grid-line: rgb(255 255 255 / 0.045);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.6), 0 16px 40px -16px rgb(0 0 0 / 0.8);
+  --shadow-red: 0 8px 28px -8px rgb(224 31 47 / 0.6);
+  --shadow-blue: 0 8px 28px -8px rgb(31 108 224 / 0.6);
+  --edge-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  color-scheme: dark;
+}
+
+/* ---------- Named text styles (Tailwind type scale only) ----------
+ * Every piece of text uses one of these. Headings are semibold, never above
+ * bold, never italic. */
+.heading-1 { font-size: 3.75rem; line-height: 1; font-weight: 600; }
+.heading-2 { font-size: 3rem; line-height: 1; font-weight: 600; }
+.heading-3 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; }
+.heading-4 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; }
+.heading-5 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; }
+.heading-6 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; }
+.title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
+.title-2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
+.title-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+.title-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+.title-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+.body-1 { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.body-2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+.body-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 400; }
+.body-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+.body-5 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+.body-6 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+.button-lg { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+.button-md { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.button-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+.button-xsm { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+.caption-1 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+.caption-2 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+.caption-3 { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+.caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+.caption-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Tracking: large text is tightened so Manrope's wide letters stay compact;
+   small uppercase labels are opened up. (Line heights stay on the scale.) */
+.heading-1, .heading-2 { letter-spacing: -0.035em; }
+.heading-3, .heading-4 { letter-spacing: -0.025em; }
+.heading-5, .heading-6, .title-1, .title-2 { letter-spacing: -0.015em; }
+.mono { letter-spacing: -0.01em; }
+
+/* Headings break evenly, body text never leaves one word alone on a line. */
+h1, h2, h3, h4, h5, h6, [class^="heading-"] { text-wrap: balance; }
+p, li, dd, figcaption { text-wrap: pretty; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-layout: 0ms; --duration-reveal: 0ms; }
+}
+
+/* ---------- Page atmosphere (every page) ----------
+ * Two soft light sources, red from the top left and blue from the top right,
+ * and a faint engineering grid that fades out down the page. Fixed behind
+ * all content (z-index -1), so text always sits on an opaque card or on the
+ * page colour with at most a 10% (light) / 26% (dark) tint; the contrast
+ * checks hold. Purely decorative, so nothing moves. */
+body::before, body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+}
+body::before {
+  background:
+    radial-gradient(56rem 36rem at -8% -12%, var(--glow-red), transparent 62%),
+    radial-gradient(52rem 38rem at 108% -4%, var(--glow-blue), transparent 60%);
+}
+body::after {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 75%);
+}
+
+/* Gradient text: the accent (red) version, used for one phrase per screen. */
+.text-accent-gradient {
+  background: var(--grad-accent-text);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}

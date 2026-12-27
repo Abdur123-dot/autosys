@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, status_badge %}
+{% from "dashboard/_widgets.html" import empty_state, diagnoses_table, command_banner %}
+{% block title %}Dashboard{% endblock %}
+
+{# A chart card: a canvas when there is data, otherwise an empty-state message. #}
+{% macro chart_card(id, title, has_data, empty_icon, empty_text, link=None, rise=1, legend=None, icon=None, figure=None) %}
+  <div class="card h-100 chart-card rise rise-{{ rise }}">
+    <div class="card-header justify-content-between">
+      <span class="d-inline-flex align-items-center gap-2">{% if icon %}<i class="ph ph-{{ icon }}" aria-hidden="true"></i>{% endif %}{{ title }}</span>
+      <span class="d-inline-flex align-items-center gap-3">
+        {% if figure and has_data %}<span class="pane-figure">{{ figure }}</span>{% endif %}
+        {% if link %}<a href="{{ link }}" class="small fw-normal">View</a>{% endif %}
+      </span>
+    </div>
+    <div class="card-body">
+      {% if has_data %}
+        <div class="chart-box"><canvas id="{{ id }}" role="img" aria-label="{{ title }} chart"></canvas></div>
+        {% if legend %}<div class="legend-row mt-3">{{ legend }}</div>{% endif %}
+      {% else %}
+        {{ empty_state(empty_icon, empty_text) }}
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+{% block content %}
+{% set stock = charts.stock.counts %}
+{% set weeks = charts.weeks.counts %}
+{% set week_max = (weeks|max) or 1 %}
+
+{# ---- Command banner: today's alerts (real figures, each a link) and actions ---- #}
+{% set alerts = [] %}
+{% if banner.low_stock %}
+  {% set _ = alerts.append(("red", "warning", banner.low_stock ~ " parts need reordering" ~ (" · " ~ banner.out_of_stock ~ " out of stock" if banner.out_of_stock else ""), url_for('inventory.alerts'))) %}
+{% else %}
+  {% set _ = alerts.append(("blue", "check-circle", "Every part is above its reorder point", url_for('inventory.index'))) %}
+{% endif %}
+{% if banner.unconfirmed %}
+  {% set _ = alerts.append(("blue", "hourglass", banner.unconfirmed ~ " diagnos" ~ ("is waits" if banner.unconfirmed == 1 else "es wait") ~ " for confirmation", url_for('diagnosis.history', status='unconfirmed'))) %}
+{% endif %}
+{% if banner.forecast_refreshed is none %}
+  {% set _ = alerts.append(("plain", "chart-line-up", "Forecasts not refreshed yet", url_for('forecast.index'))) %}
+{% else %}
+  {% set _ = alerts.append(("red" if banner.forecast_stale else "plain", "chart-line-up",
+      "Forecasts refreshed " ~ ("today" if banner.forecast_age_days == 0 else banner.forecast_age_days ~ " day" ~ ("" if banner.forecast_age_days == 1 else "s") ~ " ago"),
+      url_for('forecast.index'))) %}
+{% endif %}
+{% if banner.history_stale %}
+  {# The demo sales history has fallen behind the calendar: `flask shift-history` fixes it. #}
+  {% set _ = alerts.append(("red", "clock-counter-clockwise", "Sales history ends " ~ banner.history_end.strftime("%b %Y"), url_for('forecast.index'))) %}
+{% endif %}
+{{ command_banner("Workshop today", banner.today, alerts, [
+    (true, "plus-circle", "New diagnosis", url_for('diagnosis.new')),
+    (false, "arrows-left-right", "Record stock", url_for('inventory.movements')),
+    (false, "chart-line-up", "Forecasts", url_for('forecast.index')),
+]) }}
+
+{# ---- Key figures: big numbers, each with a small graphic ---- #}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <a class="kpi kpi-dark rise rise-1" href="{{ url_for('inventory.alerts') }}">
+      <div class="kpi-top"><span class="kpi-label">Low-stock parts</span>
+        <span class="kpi-icon is-red" aria-hidden="true"><i class="ph ph-warning"></i></span></div>
+      <div class="kpi-value">{{ cards.low_stock }}</div>
+      <div class="meter" aria-hidden="true"><span style="width: {{ (cards.low_stock / (cards.total_parts or 1) * 100)|round(1) }}%"></span></div>
+      <div class="kpi-note">of {{ cards.total_parts }} parts at or below reorder point</div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a class="kpi rise rise-2" href="{{ url_for('diagnosis.history') }}">
+      <div class="kpi-top"><span class="kpi-label">Diagnoses this week</span>
+        <span class="kpi-icon is-blue" aria-hidden="true"><i class="ph ph-clipboard-text"></i></span></div>
+      <div class="kpi-value-row">
+        <span class="kpi-value">{{ cards.diagnoses_this_week }}</span>
+        {% set d = change.change %}
+        <span class="delta {{ 'is-up' if d > 0 else ('is-down' if d < 0 else 'is-flat') }}" title="Compared with last week ({{ change.last_week }})">
+          <i class="ph ph-{{ 'arrow-up-right' if d > 0 else ('arrow-down-right' if d < 0 else 'minus') }}" aria-hidden="true"></i>{{ "%+d"|format(d) if d else "0" }}
+          <span class="visually-hidden">compared with last week</span></span>
+      </div>
+      <div class="spark" aria-hidden="true">
+        {% for n in weeks %}<span class="{{ 'is-now' if loop.last }}" style="height: {{ (n / week_max * 100)|round(1) if n else 8 }}%; animation-delay: {{ loop.index0 * 40 }}ms"></span>{% endfor %}
+      </div>
+      <div class="kpi-note">since Monday · vs {{ change.last_week }} last week</div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi rise rise-3">
+      <div class="kpi-top"><span class="kpi-label">Prediction agreement</span>
+        {% if cards.agreement_rate is not none %}
+          {% set circ = 2 * 3.1416 * 26 %}
+          <svg class="gauge" viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="track" cx="32" cy="32" r="26" fill="none" stroke-width="8"></circle>
+            <circle class="value" cx="32" cy="32" r="26" fill="none" stroke-width="8"
+                    stroke-dasharray="{{ circ }}" stroke-dashoffset="{{ circ * (1 - cards.agreement_rate) }}"></circle>
+          </svg>
+        {% else %}
+          <span class="kpi-icon is-black" aria-hidden="true"><i class="ph ph-check-circle"></i></span>
+        {% endif %}
+      </div>
+      {% if cards.agreement_rate is none %}
+        <div class="kpi-value">—</div>
+        <div class="kpi-note">No confirmed diagnoses yet</div>
+      {% else %}
+        <div class="kpi-value">{{ "%d%%"|format((cards.agreement_rate * 100)|round) }}</div>
+        <div class="kpi-note">of {{ cards.confirmed }} confirmed diagnos{{ "is" if cards.confirmed == 1 else "es" }} matched the top prediction</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a class="kpi rise rise-4" href="{{ url_for('inventory.index') }}">
+      <div class="kpi-top"><span class="kpi-label">Parts in catalogue</span>
+        <span class="kpi-icon is-black" aria-hidden="true"><i class="ph ph-package"></i></span></div>
+      <div class="kpi-value">{{ cards.total_parts }}</div>
+      {# Stacked bar: in stock (blue), low (grey), out (red). #}
+      {% set total = (stock|sum) or 1 %}
+      <div class="stack" aria-hidden="true">
+        <span class="is-ok" style="width: {{ (stock[0] / total * 100)|round(1) }}%"></span><span class="is-low" style="width: {{ (stock[1] / total * 100)|round(1) }}%"></span><span class="is-out" style="width: {{ (stock[2] / total * 100)|round(1) }}%"></span>
+      </div>
+      <div class="kpi-note">{{ stock[0] }} in stock · {{ stock[1] }} low · {{ stock[2] }} out</div>
+    </a>
+  </div>
+</div>
+
+{# ---- Charts ---- #}
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    {{ chart_card("chart-weeks", "Diagnoses per week", weeks|sum, "chart-bar",
+                  "No diagnoses in the last " ~ weeks|length ~ " weeks.", url_for('diagnosis.history'), 2,
+                  icon="chart-bar", figure=(weeks|sum) ~ " in " ~ (weeks|length) ~ " weeks") }}
+  </div>
+  <div class="col-lg-4">
+    {% set stock_legend %}
+      <span><span class="dot" style="background: var(--chart-1)"></span>In stock {{ stock[0] }}</span>
+      <span><span class="dot" style="background: var(--chart-3)"></span>Low {{ stock[1] }}</span>
+      <span><span class="dot" style="background: var(--status-out-bg)"></span>Out {{ stock[2] }}</span>
+    {% endset %}
+    {{ chart_card("chart-stock", "Stock health", stock|sum, "package", "No parts yet.",
+                  url_for('inventory.alerts'), 3, stock_legend, icon="package",
+                  figure=((stock[0] / ((stock|sum) or 1) * 100)|round|int) ~ "% in stock") }}
+  </div>
+  <div class="col-lg-6">
+    {{ chart_card("chart-faults", "Fault distribution", charts.faults.counts, "chart-pie",
+                  "No diagnoses yet.", url_for('diagnosis.history'), 4, icon="stethoscope",
+                  figure=("Most: " ~ charts.faults.labels[0]) if charts.faults.labels else None) }}
+  </div>
+  <div class="col-lg-6">
+    {{ chart_card("chart-forecast", "Top 5 forecast parts (next 3 months)", charts.forecast.totals, "chart-line-up",
+                  "No forecasts yet. Run Refresh forecasts on the Forecast page.", url_for('forecast.index'), 5,
+                  icon="chart-line-up", figure=(charts.forecast.labels[0].split(" · ")[0] if charts.forecast.labels else None)) }}
+  </div>
+</div>
+<p class="small text-muted mb-4">Fault distribution counts the confirmed fault where there is one, otherwise the prediction.</p>
+
+{# ---- Tables ---- #}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100 rise rise-5">
+      <div class="card-header justify-content-between">
+        <span class="d-inline-flex align-items-center gap-2"><i class="ph ph-warning" aria-hidden="true"></i>Most urgent low-stock parts</span>
+        <a href="{{ url_for('inventory.alerts') }}" class="small fw-normal">All {{ low_total }}</a>
+      </div>
+      {% if urgent %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Part</th>
+              <th scope="col" class="text-end">Stock</th>
+              <th scope="col" class="text-end">Reorder point</th>
+              <th scope="col" class="text-end">Suggested order</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for part, suggested in urgent %}
+            <tr>
+              <td><span class="font-monospace">{{ part.part_number }}</span>
+                <span class="d-block text-muted">{{ part.name }}</span></td>
+              <td class="text-end fw-semibold">{{ part.qty_in_stock }}</td>
+              <td class="text-end">{{ part.reorder_point }}</td>
+              <td class="text-end fw-semibold">{{ suggested if suggested is not none else "—" }}</td>
+              <td>{{ status_badge(inventory_status(part)) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      {{ empty_state("check-circle", "All parts are above their reorder point.") }}
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100 rise rise-6">
+      <div class="card-header justify-content-between">
+        <span class="d-inline-flex align-items-center gap-2"><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i>Recent diagnoses</span>
+        <a href="{{ url_for('diagnosis.history') }}" class="small fw-normal">History</a>
+      </div>
+      {% if recent %}
+        {{ diagnoses_table(recent) }}
+      {% else %}
+        {{ empty_state("inbox", "No diagnoses yet.") }}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{# Chart data as JSON, read by the script below. #}
+<script type="application/json" id="dashboard-data">{{ charts|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const data = JSON.parse(document.getElementById("dashboard-data").textContent);
+  const canvas = (id) => document.getElementById(id);
+  const radius = 6;
+
+  AutoSysCharts.draw((c) => [
+    // Diagnoses per week: blue bars, this week in red.
+    canvas("chart-weeks") && new Chart(canvas("chart-weeks"), {
+      type: "bar",
+      data: { labels: data.weeks.labels, datasets: [{ label: "Diagnoses", data: data.weeks.counts,
+        backgroundColor: (ctx) => ctx.dataIndex === data.weeks.counts.length - 1 ? c.redFill(ctx) : c.blueFill(ctx),
+        borderRadius: radius, maxBarThickness: 40 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 }, border: { display: false } },
+                  x: { grid: { display: false }, title: { display: true, text: "Week starting (Monday)" } } } },
+    }),
+    // Stock health: three slices in clearly different colours: blue = in stock,
+    // grey = low, red = out (two reds would be too close to tell apart).
+    canvas("chart-stock") && new Chart(canvas("chart-stock"), {
+      type: "doughnut",
+      data: { labels: data.stock.labels, datasets: [{ data: data.stock.counts,
+        backgroundColor: [c.blue, c.grey, c.out], borderColor: c.surface, borderWidth: 3, hoverOffset: 6 }] },
+      options: { maintainAspectRatio: false, cutout: "68%", plugins: { legend: { display: false } } },
+    }),
+    // Fault distribution: the most common fault in red, the rest in blue.
+    canvas("chart-faults") && new Chart(canvas("chart-faults"), {
+      type: "bar",
+      data: { labels: data.faults.labels, datasets: [{ label: "Diagnoses", data: data.faults.counts,
+        backgroundColor: (ctx) => ctx.dataIndex === 0 ? c.redFill(ctx) : c.blueFill(ctx), borderRadius: radius, maxBarThickness: 28 }] },
+      options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { precision: 0 }, border: { display: false } }, y: { grid: { display: false } } } },
+    }),
+    // Top forecast parts: highest in red.
+    canvas("chart-forecast") && new Chart(canvas("chart-forecast"), {
+      type: "bar",
+      data: { labels: data.forecast.labels.map((l) => l.split(" · ")[0]), datasets: [{ label: "Forecast units (3 months)",
+        data: data.forecast.totals, backgroundColor: (ctx) => ctx.dataIndex === 0 ? c.redFill(ctx) : c.blueFill(ctx),
+        borderRadius: radius, maxBarThickness: 28 }] },
+      options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, border: { display: false } }, y: { grid: { display: false } } } },
+    }),
+  ]);
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+{#
+  Included in the <head> of every layout (public site and app), before any CSS
+  paints. Applies the saved theme or the system one at once (no flash of the
+  wrong theme), for both our tokens (data-theme) and Bootstrap (data-bs-theme),
+  and marks that JavaScript runs so reveal animations may hide content first.
+#}
+<script>
+  (function () {
+    var root = document.documentElement, saved = null;
+    root.classList.remove("no-js"); root.classList.add("js");
+    try { saved = localStorage.getItem("autosys-theme"); } catch (e) { /* storage blocked */ }
+    var theme = saved === "light" || saved === "dark" ? saved
+      : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    root.setAttribute("data-theme", theme);
+    root.setAttribute("data-bs-theme", theme);
+  })();
+</script>
+<meta name="theme-color" content="#000000">

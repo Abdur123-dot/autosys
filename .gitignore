@@ -1,0 +1,54 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node (React islands build tooling; the built bundle in app/static/dist IS committed)
+node_modules/
+
+# Packaging / build output
+build/
+/dist/
+*.egg-info/
+
+# Flask
+instance/
+.webassets-cache
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and their backups
+*.db
+*.sqlite3
+backups/
+
+# Raw ML datasets (downloaded/large; keep the folder itself)
+ml/data/raw/*
+!ml/data/raw/.gitkeep
+
+# Logs
+*.log
+
+# Local planning documents
+AutoSys_Project_Planning new.pptx
+MY CHAPTERS 1 2 3.docx
+
+# OS / editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Safety copies of the local report
+MY CHAPTERS*.docx

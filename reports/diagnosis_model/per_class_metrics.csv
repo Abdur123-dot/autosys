@@ -1,0 +1,9 @@
+Fault,precision,recall,f1-score,support
+Brakes,0.9350,0.7667,0.8425,600
+Cooling,0.2279,0.5269,0.3182,93
+Electrical,0.6730,0.7100,0.6910,600
+Engine,0.6890,0.4283,0.5283,600
+Exhaust,0.4186,0.2791,0.3349,129
+Fuel System,0.4592,0.6283,0.5306,600
+Steering & Suspension,0.8241,0.7417,0.7807,600
+Transmission,0.5619,0.6200,0.5895,600
